@@ -40,15 +40,17 @@ Things to **avoid** in Phase 1:
 
 ## 3. Phase 1 backlog (ordered)
 
+Each task is a GitHub Issue in the "Phase 1" GitHub Project. `<N>` is the task's issue number.
+
 | # | Task | Depends on | Branch |
 |---|---|---|---|
-| T1 | Project Setup | — | `main` (bootstrap commit) |
-| T2 | Backend foundation | T1 | `feat/backend-foundation` |
-| T3 | Frontend foundation | T2 (API contract) | `feat/frontend-foundation` |
-| T4 | Database integration | T2 | `feat/database-setup` |
-| T5 | Application layout & UI components | T3 | `feat/app-layout` |
-| T6 | Containerization | T2–T5 | `feat/docker-compose` |
-| T7 | CI hardening, docs & release v0.1.0 | T1–T6 | `chore/release-v0.1.0` |
+| T1 | Project Setup | — | `<N>/chore/project-setup` |
+| T2 | Backend foundation | T1 | `<N>/feat/backend-foundation` |
+| T3 | Frontend foundation | T2 (API contract) | `<N>/feat/frontend-foundation` |
+| T4 | Database integration | T2 | `<N>/feat/database-setup` |
+| T5 | Application layout & UI components | T3 | `<N>/feat/app-layout` |
+| T6 | Containerization | T2–T5 | `<N>/feat/docker-compose` |
+| T7 | CI hardening, docs & release v0.1.0 | T1–T6 | `<N>/chore/release-v0.1.0` |
 
 **Acceptance criteria per task**
 
@@ -104,9 +106,14 @@ Things to **avoid** in Phase 1:
 - The Definition of Done checklist is verified.
 
 ## 4. Branching and commit strategy
-- **Trunk-based development with short-lived feature branches**: one branch per backlog task, a PR into `main`, a self-review checklist, and squash merge. GitFlow is overkill for one developer.
+- **Phase branches with task branches**:
+  - `phase/1-foundation` is created from `main`.
+  - Each task branch `<issue-number>/<type>/<short-description>` is created from the phase branch and squash-merged back into it via PR.
+  - When all Phase 1 issues are done, `phase/1-foundation` merges into `main` with a merge commit, and `main` is tagged `v0.1.0`.
+- **GitHub Projects and Issues:** one GitHub Project per phase, one Issue per task (with its acceptance criteria as a checklist). Task PRs use `Refs #<issue-number>`. The phase PR into `main` uses `Closes #<issue-number>` for every issue, because GitHub only auto-closes issues on merges into the default branch.
+- **CI** must run on PRs targeting both `main` and `phase/**`.
 - **Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `ci:`, `refactor:`), optionally scoped (`feat(api): add readiness endpoint`). This enables an auto-generated changelog later.
-- After T2 adds CI, turn on **branch protection** on `main` that requires the CI checks to pass.
+- After T2 adds CI, turn on **branch protection** on `main` and `phase/*` that requires the CI checks to pass.
 - Release: semantic version tag `v0.1.0` (annotated) plus a GitHub Release with notes taken from `CHANGELOG.md`.
 
 ---
