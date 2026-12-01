@@ -4,13 +4,15 @@
 The user (Senior Salesforce Engineer → AI Engineer) is building a portfolio app, **Enterprise AI Incident Assistant**, themselves, with Claude acting as architect/mentor. Phase 1 sets up the full-stack foundation (React/Vite ⇄ FastAPI ⇄ PostgreSQL, Docker Compose, CI) with no AI features yet. This plan covers the kickoff review, the Phase 1 backlog, the Git strategy, and detailed instructions for **Task 1: Project Setup only**. After that task Claude stops and waits for confirmation.
 
 **Environment found:** workspace `Enterprise-AI-incidents/` is empty and not a Git repo. Installed: Git 2.50, Docker 29.6 with Compose v5.2, Node 24.16 with npm 11, Python 3.12.5, gh 2.96. Windows 11.
+**Scope update (2026-11-30):** Phase 1 must deliver a *functional* application, not just a technical foundation. Incident management was added as two tasks: **T6 Incident API** and **T7 Incident UI**. Containerization and Release were renumbered to T8 and T9.
+
 **Decisions confirmed:** the repo root is the current folder (the GitHub repo can still be named `enterprise-ai-incident-assistant`). Python deps use **pip + venv** with `pyproject.toml`. The GitHub repo will be created at the end of Task 1.
 
 ---
 
 ## 1. Requirements review: architectural concerns
 1. **Windows line endings (high risk).** CRLF breaks shell entrypoints and Dockerfiles inside Linux containers. Fix: commit `.gitattributes` with `* text=auto eol=lf` as the first file.
-2. **Hot reload with Docker on Windows.** File-change events often don't reach containers through bind mounts. Fix (Task 6): set Vite `server.watch.usePolling` and uvicorn `--reload`, and give `node_modules` an anonymous volume.
+2. **Hot reload with Docker on Windows.** File-change events often don't reach containers through bind mounts. Fix (Task 8): set Vite `server.watch.usePolling` and uvicorn `--reload`, and give `node_modules` an anonymous volume.
 3. **Probe endpoints placement.** `/health` (liveness, no DB access) and `/ready` (readiness, runs `SELECT 1`) stay **unversioned at the root**. They are infrastructure contracts. Only business APIs live under `/api/v1`. The spec already does this correctly; keep it that way.
 4. **Information leakage.** `/ready` returns only `{"status":"ready|not_ready","checks":{"database":"ok|unavailable"}}`. It never returns exception text. The global handler logs details server-side with a request ID and returns a generic error envelope.
 5. **Sync vs async SQLAlchemy.** Recommendation: **sync SQLAlchemy 2.0 + psycopg 3** for Phase 1. Async SQLAlchemy complicates Alembic and test fixtures for little gain right now. FastAPI already runs sync endpoints in a threadpool, and future LLM calls can still be async. psycopg 3 supports async later without changing the driver.
@@ -49,8 +51,10 @@ Each task is a GitHub Issue in the "Phase 1" GitHub Project. `<N>` is the task's
 | T3 | Frontend foundation | T2 (API contract) | `<N>/feat/frontend-foundation` |
 | T4 | Database integration | T2 | `<N>/feat/database-setup` |
 | T5 | Application layout & UI components | T3 | `<N>/feat/app-layout` |
-| T6 | Containerization | T2–T5 | `<N>/feat/docker-compose` |
-| T7 | CI hardening, docs & release v0.1.0 | T1–T6 | `<N>/chore/release-v0.1.0` |
+| T6 | Incident management API | T4 | `<N>/feat/incident-api` |
+| T7 | Incident management UI | T5, T6 | `<N>/feat/incident-ui` |
+| T8 | Containerization | T2–T7 | `<N>/feat/docker-compose` |
+| T9 | CI hardening, docs & release v0.1.0 | T1–T8 | `<N>/chore/release-v0.1.0` |
 
 **Acceptance criteria per task**
 
@@ -90,7 +94,39 @@ Each task is a GitHub Issue in the "Phase 1" GitHub Project. `<N>` is the task's
 - Reusable `PageHeader`, `Card`, `LoadingState`, `ErrorState`, `EmptyState` and `StatusBadge` components.
 - The Overview page shows `/api/v1/info` and `/ready` status.
 
-**T6 – Containerization**
+**T6 – Incident management API**
+- `Incident` SQLAlchemy model with these fields, plus an Alembic migration:
+  - `id` (UUID)
+  - `title`
+  - `description`
+  - `severity` (`low | medium | high`)
+  - `status` (`open | investigating | resolved`)
+  - `affected_service`
+  - `created_at`, `updated_at`, `resolved_at`
+- Endpoints under `/api/v1/incidents`:
+  - `POST`: create
+  - `GET`: list, paginated and filterable by `status` and `severity`
+  - `GET /{id}`: detail, returning `404` in the standard error envelope
+  - `PATCH /{id}`: update. Moving to `resolved` sets `resolved_at`.
+- Layering: router → `IncidentService` → model. Routers use Pydantic schemas only.
+- No `DELETE`. Incidents are closed, not removed, because incident history is the RAG source in Phase 2.
+- The OpenAPI docs at `/docs` describe every incident endpoint, including the error responses. This is the contract T7 builds on.
+- Tests: service unit tests plus API integration tests against PostgreSQL. `ruff check` is clean and CI is green.
+
+**T7 – Incident management UI**
+- TypeScript types and API functions for `/api/v1/incidents`, matching the T6 contract.
+- TanStack Query hooks for the incident list, detail, create and update. Mutations invalidate the list and the detail cache.
+- Incidents list page:
+  - severity and status shown with `StatusBadge`
+  - filters by `status` and `severity`
+  - pagination
+  - loading, empty and error states
+- Incident detail page: shows every field and lets the user change the status.
+- Create/edit form: client-side validation, with API validation errors shown in a readable form.
+- Built only with the T5 components and design tokens. No new UI dependencies.
+- `npm run lint`, `tsc --noEmit` and `npm run build` pass, and the CI frontend job is green.
+
+**T8 – Containerization**
 - Backend Dockerfile (python:3.12-slim, non-root user) and frontend Dockerfile (node:24-alpine, dev target).
 - `docker compose up --build` starts all 3 services.
 - Healthchecks are set: `pg_isready` and a backend `/health` probe, with `depends_on: condition: service_healthy`.
@@ -98,7 +134,7 @@ Each task is a GitHub Issue in the "Phase 1" GitHub Project. `<N>` is the task's
 - Hot reload works on Windows.
 - Only `.env` holds secrets.
 
-**T7 – Release**
+**T9 – Release**
 - CI covers backend lint and tests with a Postgres service, frontend lint, typecheck and build, and a Docker build check, all green.
 - README has setup, run, test and troubleshooting sections.
 - `CHANGELOG.md` is added.

@@ -19,8 +19,10 @@ The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vec
 - [ ] T3 Frontend foundation
 - [ ] T4 Database integration
 - [ ] T5 Application layout & UI components
-- [ ] T6 Containerization
-- [ ] T7 CI hardening, docs & release v0.1.0
+- [ ] T6 Incident management API
+- [ ] T7 Incident management UI
+- [ ] T8 Containerization
+- [ ] T9 CI hardening, docs & release v0.1.0
 
 **Status sync rule:** whenever a task or phase status changes, update **every** place that shows status, in the same change:
 
