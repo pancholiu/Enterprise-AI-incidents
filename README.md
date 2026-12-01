@@ -5,6 +5,16 @@ An AI-powered platform that helps IT professionals investigate, diagnose and res
 > **Status:** Phase 1 — Application Foundation (in progress, targeting `v0.1.0`).
 > No AI features are implemented yet. This phase establishes the full-stack foundation they will be built on.
 
+### Phase 1 progress
+
+- [x] T1 Project Setup
+- [ ] T2 Backend foundation
+- [ ] T3 Frontend foundation
+- [ ] T4 Database integration
+- [ ] T5 Application layout & UI components
+- [ ] T6 Containerization
+- [ ] T7 CI hardening, docs & release v0.1.0
+
 ## Goals
 
 This is a portfolio project that applies AI engineering practices to a realistic enterprise problem. The planned capabilities are:
