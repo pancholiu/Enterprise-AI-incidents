@@ -10,17 +10,24 @@ The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vec
 
 - **Current phase:** Phase 1, Application Foundation (target release `v0.1.0`). No AI features yet.
 - **Plan and backlog:** [PLAN.md](PLAN.md)
-- **Architecture and conventions:** [docs/architecture.md](docs/architecture.md) (created in T1)
+- **Architecture and conventions:** [docs/architecture.md](docs/architecture.md)
 
 ## Current status
 
-- [ ] T1 Project Setup (in progress)
+- [x] T1 Project Setup
 - [ ] T2 Backend foundation
 - [ ] T3 Frontend foundation
 - [ ] T4 Database integration
 - [ ] T5 Application layout & UI components
 - [ ] T6 Containerization
 - [ ] T7 CI hardening, docs & release v0.1.0
+
+**Status sync rule:** whenever a task or phase status changes, update **every** place that shows status, in the same change:
+
+1. `CLAUDE.md`: this "Current status" checklist.
+2. `README.md`: the "Status" banner, the "Phase 1 progress" checklist and the "Roadmap" table.
+
+When a new status location is added, add it to this list.
 
 ## Working agreement
 
