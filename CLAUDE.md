@@ -1,0 +1,54 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## Project
+
+**Enterprise AI Incident Assistant** is a portfolio application. It helps IT professionals investigate, diagnose and resolve technical incidents using historical incidents, technical documentation, runbooks and enterprise tools.
+
+The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vector search, LLM orchestration, MCP, AI security, model evaluation and LLMOps.
+
+- **Current phase:** Phase 1, Application Foundation (target release `v0.1.0`). No AI features yet.
+- **Plan and backlog:** [PLAN.md](PLAN.md)
+- **Architecture and conventions:** [docs/architecture.md](docs/architecture.md) (created in T1)
+
+## Current status
+
+- [ ] T1 Project Setup (in progress)
+- [ ] T2 Backend foundation
+- [ ] T3 Frontend foundation
+- [ ] T4 Database integration
+- [ ] T5 Application layout & UI components
+- [ ] T6 Containerization
+- [ ] T7 CI hardening, docs & release v0.1.0
+
+## Working agreement
+
+- The developer writes the code. Claude acts as a senior architect and mentor: explain decisions and trade-offs, review critically, and challenge unnecessary complexity.
+- Work on **one backlog task at a time**. Give acceptance criteria, then **wait for confirmation** before starting the next task.
+- Do not start Phase 2 until Phase 1 is completed and validated.
+- **Claude never commits, pushes, tags or creates remotes.** The developer owns all Git history. Claude may suggest Conventional Commit messages and review staged changes.
+- Inspect existing files and conventions before modifying anything. Do not overwrite functionality or make major architectural changes without discussing them first.
+- Every new dependency must be justified (its purpose and why the existing stack is not enough).
+
+## Non-negotiables
+
+- All source code, documentation and UI text are in **English**.
+- Never commit secrets. Configuration comes from environment variables; only `.env.example` is versioned.
+- `/health` and `/ready` are unversioned. Business APIs live under `/api/v1`.
+- API errors use a consistent envelope and never leak exception details, credentials or infrastructure information.
+- Modular monolith: no microservices, Kubernetes or premature abstractions.
+- Commits follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `ci:`, `refactor:`).
+- Branching: short-lived `feat/*` or `chore/*` branches, merged into `main` via PR.
+
+## Stack
+
+- **Frontend:** React, TypeScript, Vite, React Router, TanStack Query. Styling uses plain CSS with design tokens (CSS custom properties).
+- **Backend:** Python 3.12, FastAPI, Pydantic, pydantic-settings, SQLAlchemy 2.0 (sync) with psycopg 3, Alembic. Dependencies are managed with pip + venv and `pyproject.toml`.
+- **Database:** PostgreSQL.
+- **Infrastructure:** Docker Compose, GitHub Actions.
+- **Testing:** Pytest, HTTPX, Ruff.
+
+## Commands
+
+Add commands here only once they exist and work.

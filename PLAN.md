@@ -1,0 +1,191 @@
+# Enterprise AI Incident Assistant — Phase 1 Kickoff Plan (v0.1.0)
+
+## Context
+The user (Senior Salesforce Engineer → AI Engineer) is building a portfolio app, **Enterprise AI Incident Assistant**, themselves, with Claude acting as architect/mentor. Phase 1 sets up the full-stack foundation (React/Vite ⇄ FastAPI ⇄ PostgreSQL, Docker Compose, CI) with no AI features yet. This plan covers the kickoff review, the Phase 1 backlog, the Git strategy, and detailed instructions for **Task 1: Project Setup only**. After that task Claude stops and waits for confirmation.
+
+**Environment found:** workspace `Enterprise-AI-incidents/` is empty and not a Git repo. Installed: Git 2.50, Docker 29.6 with Compose v5.2, Node 24.16 with npm 11, Python 3.12.5, gh 2.96. Windows 11.
+**Decisions confirmed:** the repo root is the current folder (the GitHub repo can still be named `enterprise-ai-incident-assistant`). Python deps use **pip + venv** with `pyproject.toml`. The GitHub repo will be created at the end of Task 1.
+
+---
+
+## 1. Requirements review: architectural concerns
+1. **Windows line endings (high risk).** CRLF breaks shell entrypoints and Dockerfiles inside Linux containers. Fix: commit `.gitattributes` with `* text=auto eol=lf` as the first file.
+2. **Hot reload with Docker on Windows.** File-change events often don't reach containers through bind mounts. Fix (Task 6): set Vite `server.watch.usePolling` and uvicorn `--reload`, and give `node_modules` an anonymous volume.
+3. **Probe endpoints placement.** `/health` (liveness, no DB access) and `/ready` (readiness, runs `SELECT 1`) stay **unversioned at the root**. They are infrastructure contracts. Only business APIs live under `/api/v1`. The spec already does this correctly; keep it that way.
+4. **Information leakage.** `/ready` returns only `{"status":"ready|not_ready","checks":{"database":"ok|unavailable"}}`. It never returns exception text. The global handler logs details server-side with a request ID and returns a generic error envelope.
+5. **Sync vs async SQLAlchemy.** Recommendation: **sync SQLAlchemy 2.0 + psycopg 3** for Phase 1. Async SQLAlchemy complicates Alembic and test fixtures for little gain right now. FastAPI already runs sync endpoints in a threadpool, and future LLM calls can still be async. psycopg 3 supports async later without changing the driver.
+6. **Pinecone vs pgvector (flag for Phase 2).** We already run Postgres, so pgvector could avoid a second vector store. No action now. Decide in Phase 2 behind a small `VectorStore` interface.
+7. **Single source of truth for the app version.** `APP_VERSION` comes from settings (default taken from `pyproject.toml`). `/api/v1/info` and the frontend both read it, so they cannot drift.
+8. **CI should not wait until Day 7.** Add a minimal backend CI workflow in Task 2 and extend it per task. This follows the spec's "tests progressively" rule.
+
+## 2. Stack validation and recommended adjustments
+The stack is sound and appropriately lightweight. Each addition below is a single, justified dependency:
+
+| Addition | Where | Justification |
+|---|---|---|
+| `pydantic-settings` | backend | Typed, validated env config. It is the official Pydantic package for settings. |
+| `psycopg[binary]` (v3) | backend | PostgreSQL driver for SQLAlchemy and Alembic. |
+| `uvicorn[standard]` | backend | ASGI server; FastAPI does not run without one. |
+| `ruff` (dev) | backend | Linter and formatter in one tool. Replaces flake8, isort and black. |
+| `pytest-cov` (dev, optional) | backend | Coverage reporting for the portfolio README badge. |
+| ESLint (Vite template default) | frontend | Comes with the template, so nothing extra to justify. |
+
+Things to **avoid** in Phase 1:
+- Tailwind or UI kits (MUI, Chakra). Use plain CSS with **CSS custom properties as design tokens** plus CSS Modules. Light mode later is just another token set (`[data-theme="light"]`).
+- structlog. Use stdlib `logging` with a small JSON formatter.
+- Axios. Use a typed `fetch` wrapper.
+- Vitest. Defer it until there is real frontend logic; `tsc` + ESLint + build is enough for Phase 1.
+
+**License:** recommend MIT for a public portfolio repo (the user decides).
+
+## 3. Phase 1 backlog (ordered)
+
+| # | Task | Depends on | Branch |
+|---|---|---|---|
+| T1 | Project Setup | — | `main` (bootstrap commit) |
+| T2 | Backend foundation | T1 | `feat/backend-foundation` |
+| T3 | Frontend foundation | T2 (API contract) | `feat/frontend-foundation` |
+| T4 | Database integration | T2 | `feat/database-setup` |
+| T5 | Application layout & UI components | T3 | `feat/app-layout` |
+| T6 | Containerization | T2–T5 | `feat/docker-compose` |
+| T7 | CI hardening, docs & release v0.1.0 | T1–T6 | `chore/release-v0.1.0` |
+
+**Acceptance criteria per task**
+
+**T1 – Project Setup**
+- Git repo initialized on `main` with LF normalization.
+- `.gitignore`, `.gitattributes`, `.editorconfig`, `README.md`, `docs/architecture.md`, `docs/adr/0001-modular-monolith.md` (and optionally `LICENSE`) are committed.
+- No secrets are committed and `.env` is ignored. GitHub repo created and pushed.
+
+**T2 – Backend foundation**
+- FastAPI app factory (`create_app()`) with typed `Settings` (pydantic-settings) that fails fast on invalid config.
+- JSON structured logging with a request ID.
+- Global exception handlers returning `{"error":{"code","message","request_id"}}`.
+- CORS origins come from an env list.
+- Working endpoints: `GET /health` and `GET /api/v1/info` (name, version, environment; no secrets).
+- OpenAPI available at `/docs`, which can be disabled in production.
+- Pytest + HTTPX tests for health, info and settings validation pass. `ruff check` is clean.
+- Minimal GitHub Actions backend job is green.
+- `.env.example` is introduced.
+
+**T3 – Frontend foundation**
+- Vite React-TS app with React Router (7 routes) and a TanStack Query provider.
+- Typed API client reading `VITE_API_BASE_URL`.
+- Connectivity indicator polls `/health` and shows online, degraded or offline.
+- `npm run lint`, `tsc --noEmit` and `npm run build` pass, and CI has a frontend job.
+
+**T4 – Database integration**
+- Postgres service in Compose with a named volume.
+- SQLAlchemy engine and `get_db` session dependency.
+- Alembic initialized, `env.py` reads the URL from Settings, baseline (empty) migration applied.
+- `GET /ready` returns 200 when the DB is reachable and 503 otherwise.
+- Tests: readiness with a dependency override (unit) plus a real-DB connectivity test (integration, Postgres service in CI).
+
+**T5 – Layout & UI**
+- Design tokens (navy #0F172A, slate #1E293B, blue #2563EB, teal #14B8A6, white #F8FAFC) defined as CSS variables, with dark mode as the default.
+- Responsive persistent sidebar that collapses on mobile.
+- 7 placeholder pages with meaningful copy.
+- Reusable `PageHeader`, `Card`, `LoadingState`, `ErrorState`, `EmptyState` and `StatusBadge` components.
+- The Overview page shows `/api/v1/info` and `/ready` status.
+
+**T6 – Containerization**
+- Backend Dockerfile (python:3.12-slim, non-root user) and frontend Dockerfile (node:24-alpine, dev target).
+- `docker compose up --build` starts all 3 services.
+- Healthchecks are set: `pg_isready` and a backend `/health` probe, with `depends_on: condition: service_healthy`.
+- Migrations run on backend start.
+- Hot reload works on Windows.
+- Only `.env` holds secrets.
+
+**T7 – Release**
+- CI covers backend lint and tests with a Postgres service, frontend lint, typecheck and build, and a Docker build check, all green.
+- README has setup, run, test and troubleshooting sections.
+- `CHANGELOG.md` is added.
+- Annotated tag `v0.1.0` and a GitHub Release are created.
+- The Definition of Done checklist is verified.
+
+## 4. Branching and commit strategy
+- **Trunk-based development with short-lived feature branches**: one branch per backlog task, a PR into `main`, a self-review checklist, and squash merge. GitFlow is overkill for one developer.
+- **Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `ci:`, `refactor:`), optionally scoped (`feat(api): add readiness endpoint`). This enables an auto-generated changelog later.
+- After T2 adds CI, turn on **branch protection** on `main` that requires the CI checks to pass.
+- Release: semantic version tag `v0.1.0` (annotated) plus a GitHub Release with notes taken from `CHANGELOG.md`.
+
+---
+
+## 5. Task 1 — Project Setup: detailed instructions
+
+**Step 0 (Claude, right after approval):** copy this full plan verbatim to `PLAN.md` at the repo root (requested by the user so the plan persists outside chat history). It gets committed with the bootstrap commit, and the README links to it.
+
+The user runs these steps; Claude reviews each file afterward. Execution happens only after plan approval.
+
+**Step 1: Initialize the repository**
+```powershell
+git init -b main
+git config core.autocrlf false   # let .gitattributes control line endings
+```
+Why: `main` is the modern default. Turning off autocrlf avoids conflicts with the `.gitattributes` rules on Windows.
+
+**Step 2: `.gitattributes`.** Enforce LF everywhere, keep CRLF for `*.ps1`/`*.bat`, and mark images as `binary`. Why: Linux containers and CI need LF (concern #1).
+
+**Step 3: `.editorconfig`.** Use UTF-8, LF, final newline, trimmed trailing whitespace, 4 spaces for `*.py`, and 2 spaces for TS/JSON/YAML/CSS/MD. Why: consistent formatting across editors before any linter exists.
+
+**Step 4: `.gitignore`** (one root file, with sections). It must include `.env` and `.env.*` but keep `!.env.example`. Sections:
+- Python: `__pycache__/`, `.venv/`, `*.egg-info/`, `.pytest_cache/`, `.ruff_cache/`, `.coverage`, `htmlcov/`
+- Node: `node_modules/`, `dist/`, `*.log`
+- IDE and OS: `.vscode/*` (except `extensions.json`), `.idea/`, `.DS_Store`, `Thumbs.db`
+- Docker and Claude: `*.local.*`, `.claude/settings.local.json`
+
+Why: security by design. Secrets are ignored before any exist.
+
+**Step 5: `README.md` skeleton.** Sections:
+- Title and one-line pitch
+- Project status (Phase 1 – Foundation, in progress)
+- Goals and the planned AI capabilities (RAG, embeddings, MCP, evaluation, LLMOps)
+- Tech stack table
+- Architecture overview (link to `docs/architecture.md`)
+- Repository structure
+- Roadmap by phase
+- Getting Started (placeholder "available from v0.1.0")
+- License
+
+Why: recruiters read the README first, so it should look intentional from commit one.
+
+**Step 6: `docs/architecture.md`**, the conventions document. Contents:
+- Modular monolith layering: `api` → `services` → `db/models`, with schemas at the boundary.
+- Dependency rule: routers never touch the ORM directly.
+- Naming: snake_case for Python and kebab-case for files; PascalCase for React components; `*.schemas.py` vs `models`.
+- API conventions: `/api/v1` prefix, plural nouns, the error envelope shape, unversioned probes.
+- Configuration via env only (12-factor).
+- Error handling and logging policy (never leak internals).
+- Testing conventions (`tests/unit`, `tests/integration`).
+- Git conventions (branching, Conventional Commits).
+
+**Step 7: `docs/adr/0001-modular-monolith.md`**, a short Architecture Decision Record (Context / Decision / Consequences). Why: ADRs are a strong senior-level portfolio signal and record why microservices were rejected. Later ADRs will cover sync SQLAlchemy and the vector store choice.
+
+**Step 8 (optional): `LICENSE`** (MIT).
+
+Do **not** create `backend/`, `frontend/`, `.github/` or `.env.example` yet. They arrive with the tasks that need them, per the spec's "no empty directories" rule.
+
+**Step 9: First commit and remote**
+```powershell
+git add .
+git status          # verify: no .env, nothing unexpected
+git commit -m "chore: initialize repository with conventions and documentation"
+gh repo create enterprise-ai-incident-assistant --public --source=. --remote=origin --push
+```
+(Use `--private` until v0.1.0 if preferred; the history is preserved either way.)
+
+**Task 1 acceptance criteria**
+- `git log` shows one Conventional Commit on `main`.
+- `git ls-files --eol` shows `i/lf` for text files.
+- `git check-ignore .env` prints `.env`.
+- README renders correctly on GitHub; `docs/architecture.md` and ADR-0001 exist.
+- The remote `origin` points to GitHub and `main` is pushed.
+
+## Verification (for Task 1)
+```powershell
+git status; git log --oneline
+git ls-files --eol
+New-Item .env -ItemType File; git check-ignore -v .env; Remove-Item .env
+gh repo view --web
+```
+Then **stop and wait for the user's confirmation** before starting T2 (Backend foundation).
