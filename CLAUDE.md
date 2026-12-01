@@ -39,7 +39,11 @@ The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vec
 - API errors use a consistent envelope and never leak exception details, credentials or infrastructure information.
 - Modular monolith: no microservices, Kubernetes or premature abstractions.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `ci:`, `refactor:`).
-- Branching: short-lived `feat/*` or `chore/*` branches, merged into `main` via PR.
+- Each phase is a GitHub Project and each task is a GitHub Issue.
+- Branch model (details in [docs/architecture.md](docs/architecture.md#9-git-workflow)):
+  - Phase branch `phase/<number>-<theme>` (e.g. `phase/1-foundation`), created from `main`.
+  - Task branches `<issue-number>/<type>/<short-description>` (e.g. `12/feat/backend-foundation`), created from the phase branch and squash-merged back into it via PR with `Refs #<issue-number>`.
+  - When every issue in the phase is done, the phase branch merges into `main` (merge commit) via a PR listing `Closes #...` for each issue. Then `main` is tagged.
 
 ## Stack
 
