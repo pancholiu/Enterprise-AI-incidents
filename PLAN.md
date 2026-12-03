@@ -75,7 +75,7 @@ Each task is a GitHub Issue in the "Phase 1" GitHub Project. `<N>` is the task's
 - `.env.example` is introduced.
 
 **T3 – Frontend foundation**
-- Vite React-TS app with React Router (7 routes) and a TanStack Query provider.
+- Vite React-TS app with React Router (5 routes) and a TanStack Query provider. Routes: `/` (Overview), `/incidents` (list), `/incidents/new` (create), `/incidents/:id` (detail), `/incidents/:id/edit` (edit).
 - Typed API client reading `VITE_API_BASE_URL`.
 - Connectivity indicator polls `/health` and shows online, degraded or offline.
 - `npm run lint`, `tsc --noEmit` and `npm run build` pass, and CI has a frontend job.
@@ -90,7 +90,7 @@ Each task is a GitHub Issue in the "Phase 1" GitHub Project. `<N>` is the task's
 **T5 – Layout & UI**
 - Design tokens (navy #0F172A, slate #1E293B, blue #2563EB, teal #14B8A6, white #F8FAFC) defined as CSS variables, with dark mode as the default.
 - Responsive persistent sidebar that collapses on mobile.
-- 7 placeholder pages with meaningful copy.
+- 5 placeholder pages (one per T3 route) with meaningful copy.
 - Reusable `PageHeader`, `Card`, `LoadingState`, `ErrorState`, `EmptyState` and `StatusBadge` components.
 - The Overview page shows `/api/v1/info` and `/ready` status.
 
