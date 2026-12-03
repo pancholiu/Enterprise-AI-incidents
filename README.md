@@ -8,7 +8,7 @@ An AI-powered platform that helps IT professionals investigate, diagnose and res
 ### Phase 1 progress
 
 - [x] T1 Project Setup
-- [ ] T2 Backend foundation
+- [x] T2 Backend foundation
 - [ ] T3 Frontend foundation
 - [ ] T4 Database integration
 - [ ] T5 Application layout & UI components

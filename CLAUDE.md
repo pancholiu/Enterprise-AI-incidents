@@ -15,7 +15,7 @@ The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vec
 ## Current status
 
 - [x] T1 Project Setup
-- [ ] T2 Backend foundation
+- [x] T2 Backend foundation
 - [ ] T3 Frontend foundation
 - [ ] T4 Database integration
 - [ ] T5 Application layout & UI components
@@ -65,3 +65,16 @@ When a new status location is added, add it to this list.
 ## Commands
 
 Add commands here only once they exist and work.
+
+### Backend
+
+Run from `backend/` with the virtual environment activated. Setup and configuration: [backend/README.md](backend/README.md).
+
+```powershell
+pip install -e ".[dev]"          # install with dev tools
+uvicorn app.main:app --reload    # run on http://localhost:8000
+pytest                           # tests
+pytest --cov=app                 # tests with coverage
+ruff check .                     # lint
+ruff format --check .            # check formatting (`ruff format .` applies it)
+```
