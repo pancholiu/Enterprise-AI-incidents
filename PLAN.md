@@ -30,13 +30,13 @@ The stack is sound and appropriately lightweight. Each addition below is a singl
 | `uvicorn[standard]` | backend | ASGI server; FastAPI does not run without one. |
 | `ruff` (dev) | backend | Linter and formatter in one tool. Replaces flake8, isort and black. |
 | `pytest-cov` (dev, optional) | backend | Coverage reporting for the portfolio README badge. |
-| ESLint (Vite template default) | frontend | Comes with the template, so nothing extra to justify. |
+| Oxlint (Vite template default) | frontend | Comes with the template, so nothing extra to justify. |
 
 Things to **avoid** in Phase 1:
 - Tailwind or UI kits (MUI, Chakra). Use plain CSS with **CSS custom properties as design tokens** plus CSS Modules. Light mode later is just another token set (`[data-theme="light"]`).
 - structlog. Use stdlib `logging` with a small JSON formatter.
 - Axios. Use a typed `fetch` wrapper.
-- Vitest. Defer it until there is real frontend logic; `tsc` + ESLint + build is enough for Phase 1.
+- Vitest. Defer it until there is real frontend logic; `tsc` + Oxlint + build is enough for Phase 1.
 
 **License:** recommend MIT for a public portfolio repo (the user decides).
 
