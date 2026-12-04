@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import { BackendStatus } from '../components/BackendStatus.tsx'
 
 export function AppLayout() {
   return (
@@ -22,6 +23,7 @@ export function AppLayout() {
             </li>
           </ul>
         </nav>
+        <BackendStatus />
       </header>
       <main>
         <Outlet />
