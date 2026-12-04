@@ -16,7 +16,7 @@ The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vec
 
 - [x] T1 Project Setup
 - [x] T2 Backend foundation
-- [ ] T3 Frontend foundation
+- [x] T3 Frontend foundation
 - [ ] T4 Database integration
 - [ ] T5 Application layout & UI components
 - [ ] T6 Incident management API
@@ -77,4 +77,16 @@ pytest                           # tests
 pytest --cov=app                 # tests with coverage
 ruff check .                     # lint
 ruff format --check .            # check formatting (`ruff format .` applies it)
+```
+
+### Frontend
+
+Run from `frontend/`. Setup and configuration: [frontend/README.md](frontend/README.md).
+
+```powershell
+npm ci               # install from the lockfile
+npm run dev          # run on http://localhost:5173
+npm run lint         # lint (Oxlint)
+npm run typecheck    # type check (tsc -b)
+npm run build        # type check and production build
 ```
