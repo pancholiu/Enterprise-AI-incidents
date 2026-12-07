@@ -12,6 +12,9 @@ dependencies = [
     "fastapi>=0.115,<1.0",
     "uvicorn[standard]>=0.32",
     "pydantic-settings>=2.6,<3.0",
+    "sqlalchemy>=2.0,<2.1",
+    "psycopg[binary]>=3.2,<4.0",
+    "alembic>=1.16.3,<2.0",
 ]
 
 [project.optional-dependencies]
@@ -43,6 +46,10 @@ select = [
     "SIM", # flake8-simplify
 ]
 
+[tool.ruff.lint.isort]
+# The local alembic/ folder must not make Ruff treat the library as first-party.
+known-third-party = ["alembic"]
+
 [tool.ruff.lint.flake8-bugbear]
 # FastAPI's dependency injection uses calls in default arguments by design.
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path"]
@@ -56,3 +63,23 @@ addopts = "-ra --strict-markers"
 markers = [
     "integration: tests that need external services such as PostgreSQL",
 ]
+
+# ---------------------------------------------------------------
+# Alembic: database migrations
+# ---------------------------------------------------------------
+[tool.alembic]
+script_location = "%(here)s/alembic"
+prepend_sys_path = ["."]
+
+# Format and lint every new revision file. Formatting runs first.
+[[tool.alembic.post_write_hooks]]
+name = "ruff-format"
+type = "module"
+module = "ruff"
+options = "format REVISION_SCRIPT_FILENAME"
+
+[[tool.alembic.post_write_hooks]]
+name = "ruff-check"
+type = "module"
+module = "ruff"
+options = "check --fix REVISION_SCRIPT_FILENAME"

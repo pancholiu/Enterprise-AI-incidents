@@ -9,10 +9,11 @@ from importlib.metadata import PackageNotFoundError, version
 from typing import Annotated, Literal
 from urllib.parse import urlparse
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 PACKAGE_NAME = "enterprise-ai-incident-backend"
+DATABASE_URL_PREFIX = "postgresql+psycopg://"
 
 
 def _installed_version() -> str:
@@ -30,6 +31,8 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        # Validation errors are printed at startup and must not include the database password.
+        hide_input_in_errors=True,
     )
 
     app_name: str = Field(default="Enterprise AI Incident Assistant", min_length=1)
@@ -45,6 +48,11 @@ class Settings(BaseSettings):
 
     # Secure by default: the OpenAPI docs are off unless explicitly enabled (see .env.example).
     docs_enabled: bool = False
+
+    # Required, with no default. SecretStr keeps the password out of reprs and logs.
+    database_url: SecretStr
+    # Seconds to wait for a new connection, so an unreachable database fails fast.
+    database_connect_timeout: int = Field(default=3, ge=2, le=30)
 
     @field_validator("log_level", mode="before")
     @classmethod
@@ -78,6 +86,14 @@ class Settings(BaseSettings):
                     "with no path or trailing slash; wildcards are not allowed"
                 )
         return origins
+
+    @field_validator("database_url")
+    @classmethod
+    def _validate_database_url(cls, url: SecretStr) -> SecretStr:
+        if not url.get_secret_value().startswith(DATABASE_URL_PREFIX):
+            # The offending value is deliberately not echoed back.
+            raise ValueError(f"DATABASE_URL must start with '{DATABASE_URL_PREFIX}'")
+        return url
 
 
 @lru_cache

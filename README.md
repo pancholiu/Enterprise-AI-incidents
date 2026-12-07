@@ -10,7 +10,7 @@ An AI-powered platform that helps IT professionals investigate, diagnose and res
 - [x] T1 Project Setup
 - [x] T2 Backend foundation
 - [x] T3 Frontend foundation
-- [ ] T4 Database integration
+- [x] T4 Database integration
 - [ ] T5 Application layout & UI components
 - [ ] T6 Incident management API
 - [ ] T7 Incident management UI

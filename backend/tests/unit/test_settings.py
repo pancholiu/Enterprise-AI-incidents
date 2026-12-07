@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.core.config import Settings
 from app.main import create_app
 from tests.conftest import make_settings
 
@@ -44,3 +45,30 @@ def test_docs_are_served_when_enabled() -> None:
 
     assert client.get("/docs").status_code == 200
     assert client.get("/openapi.json").status_code == 200
+
+
+def test_database_url_is_required(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+@pytest.mark.parametrize("scheme", ["postgresql", "postgresql+psycopg2", "sqlite"])
+def test_invalid_database_url_is_not_echoed(scheme: str) -> None:
+    with pytest.raises(ValidationError) as exc_info:
+        make_settings(database_url=f"{scheme}://user:s3cret-marker@127.0.0.1/db")
+
+    assert "s3cret-marker" not in str(exc_info.value)
+
+
+def test_database_password_is_masked_in_repr() -> None:
+    settings = make_settings(database_url="postgresql+psycopg://user:s3cret-marker@127.0.0.1/db")
+
+    assert "s3cret-marker" not in repr(settings)
+
+
+@pytest.mark.parametrize("timeout", [0, 1, 31])
+def test_out_of_range_database_connect_timeout_raises(timeout: int) -> None:
+    with pytest.raises(ValidationError):
+        make_settings(database_connect_timeout=timeout)

@@ -17,7 +17,7 @@ The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vec
 - [x] T1 Project Setup
 - [x] T2 Backend foundation
 - [x] T3 Frontend foundation
-- [ ] T4 Database integration
+- [x] T4 Database integration
 - [ ] T5 Application layout & UI components
 - [ ] T6 Incident management API
 - [ ] T7 Incident management UI
@@ -66,6 +66,16 @@ When a new status location is added, add it to this list.
 
 Add commands here only once they exist and work.
 
+### Infrastructure
+
+Run from the repository root. Requires a root `.env` copied from `.env.example`.
+
+```powershell
+docker compose up -d db          # start PostgreSQL on 127.0.0.1:5432
+docker compose ps                # check that db is healthy
+docker compose down              # stop (data kept); `down -v` also deletes the volume
+```
+
 ### Backend
 
 Run from `backend/` with the virtual environment activated. Setup and configuration: [backend/README.md](backend/README.md).
@@ -75,6 +85,10 @@ pip install -e ".[dev]"          # install with dev tools
 uvicorn app.main:app --reload    # run on http://localhost:8000
 pytest                           # tests
 pytest --cov=app                 # tests with coverage
+pytest -m integration            # integration tests (need TEST_DATABASE_URL)
+alembic upgrade head             # apply migrations
+alembic current                  # show the applied revision
+alembic downgrade -1             # revert the last migration
 ruff check .                     # lint
 ruff format --check .            # check formatting (`ruff format .` applies it)
 ```

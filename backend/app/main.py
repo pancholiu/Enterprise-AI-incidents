@@ -1,5 +1,8 @@
 """Application factory and ASGI entry point (``uvicorn app.main:app``)."""
 
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -9,12 +12,21 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.request_id import REQUEST_ID_HEADER, RequestIdMiddleware
+from app.db.session import create_db_engine
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Build the FastAPI app. Tests pass their own settings; production reads the environment."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+
+    # One engine per app. It connects lazily, so the app boots even if the database is down.
+    db_engine = create_db_engine(settings)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
+        yield
+        db_engine.dispose()
 
     docs_url, redoc_url, openapi_url = (
         ("/docs", "/redoc", "/openapi.json") if settings.docs_enabled else (None, None, None)
@@ -25,7 +37,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url=docs_url,
         redoc_url=redoc_url,
         openapi_url=openapi_url,
+        lifespan=lifespan,
     )
+    app.state.db_engine = db_engine
 
     # Endpoints receive settings via Depends(get_settings), so point that at this instance.
     app.dependency_overrides[get_settings] = lambda: settings

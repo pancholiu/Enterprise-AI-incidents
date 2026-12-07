@@ -15,6 +15,25 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          # Throwaway credentials for a database that lives only during this job.
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: incidents_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d incidents_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://ci:ci@127.0.0.1:5432/incidents_ci
+      # Setting this enables the integration tests; they fail if the database is unreachable.
+      TEST_DATABASE_URL: postgresql+psycopg://ci:ci@127.0.0.1:5432/incidents_ci
     steps:
       - uses: actions/checkout@v7
 
@@ -32,6 +51,9 @@ jobs:
 
       - name: Check formatting
         run: ruff format --check .
+
+      - name: Apply migrations
+        run: alembic upgrade head
 
       - name: Tests
         run: pytest
