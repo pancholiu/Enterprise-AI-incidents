@@ -20,8 +20,7 @@ def health() -> dict:
 @router.get(
     "/ready",
     response_model=ReadinessResponse,
-    responses={503: {"model": ReadinessResponse,
-                     "description": "Database unavailable"}},
+    responses={503: {"model": ReadinessResponse, "description": "Database unavailable"}},
 )
 def ready(
     response: Response,
