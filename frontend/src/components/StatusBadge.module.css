@@ -1,0 +1,44 @@
+.badge {
+  /* Each tone sets --tone; the rest of the badge derives from it. */
+  --tone: var(--color-text-muted);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--tone) 15%, transparent);
+  color: var(--tone);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+}
+
+.dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+}
+
+.success {
+  --tone: var(--color-success);
+}
+
+.danger {
+  --tone: var(--color-danger);
+}
+
+.warning {
+  --tone: var(--color-warning);
+}
+
+.info {
+  --tone: var(--color-info);
+}
+
+.neutral {
+  --tone: var(--color-text-muted);
+}

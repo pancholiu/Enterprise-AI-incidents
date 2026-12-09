@@ -24,6 +24,9 @@
   --color-border: #334155;
   --color-danger: #f87171;
   --color-warning: #fbbf24;
+  /* Semantic aliases used by status tones */
+  --color-success: var(--color-accent);
+  --color-info: var(--color-primary-text);
 
   /* Spacing scale (4 px base) */
   --space-1: 0.25rem; /* 4px */
@@ -62,6 +65,8 @@
 
   /* Layout */
   --sidebar-width: 16rem;
+  /* Minimum size for interactive targets (44 px, WCAG 2.5.5) */
+  --touch-target-min: 2.75rem;
 
   /* Focus ring */
   --focus-ring-width: 2px;
