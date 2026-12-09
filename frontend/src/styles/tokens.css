@@ -1,0 +1,69 @@
+/*
+ * Design tokens.
+ *
+ * Colours are named by role, not by hue, so a light theme can later be added
+ * as a second token set without touching any component.
+ * Dark mode is the default.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Palette (by role) */
+  --color-bg: #0f172a; /* navy */
+  --color-surface: #1e293b; /* slate */
+  --color-primary: #2563eb; /* blue */
+  --color-accent: #14b8a6; /* teal */
+  --color-text: #f8fafc; /* white */
+
+  /* Supporting colours */
+  --color-text-muted: #94a3b8;
+  /* Lighter blue for text and focus rings on dark backgrounds.
+     --color-primary is ~3.9:1 on --color-bg, below WCAG AA for text. */
+  --color-primary-text: #60a5fa;
+  --color-border: #334155;
+  --color-danger: #f87171;
+  --color-warning: #fbbf24;
+
+  /* Spacing scale (4 px base) */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.5rem; /* 24px */
+  --space-6: 2rem; /* 32px */
+  --space-7: 3rem; /* 48px */
+
+  /* Radii */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+
+  /* Typography */
+  --font-family-base:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --font-size-xs: 0.75rem; /* 12px */
+  --font-size-sm: 0.875rem; /* 14px */
+  --font-size-md: 1rem; /* 16px */
+  --font-size-lg: 1.25rem; /* 20px */
+  --font-size-xl: 1.5rem; /* 24px */
+  --font-size-2xl: 2rem; /* 32px */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+
+  --line-height-tight: 1.25;
+  --line-height-base: 1.5;
+
+  /* Layout */
+  --sidebar-width: 16rem;
+
+  /* Focus ring */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
