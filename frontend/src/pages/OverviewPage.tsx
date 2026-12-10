@@ -1,5 +1,5 @@
-import { Link } from 'react-router'
 import { ApiError } from '../api/errors.ts'
+import { ButtonLink } from '../components/ButtonLink.tsx'
 import { Card } from '../components/Card.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { ErrorState } from '../components/ErrorState.tsx'
@@ -30,11 +30,7 @@ export function OverviewPage() {
       <PageHeader
         title="Overview"
         description="Backend status and application details at a glance."
-        actions={
-          <Link to="/incidents/new" className={styles.primaryAction}>
-            New incident
-          </Link>
-        }
+        actions={<ButtonLink to="/incidents/new">New incident</ButtonLink>}
       />
 
       <div className={styles.grid}>
