@@ -1,0 +1,39 @@
+.status {
+  /* Each tone sets --tone for the dot; the label stays readable in the muted text colour. */
+  --tone: var(--color-text-muted);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--tone);
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--tone) 25%, transparent);
+}
+
+.success {
+  --tone: var(--color-success);
+}
+
+.danger {
+  --tone: var(--color-danger);
+}
+
+.warning {
+  --tone: var(--color-warning);
+}
+
+.info {
+  --tone: var(--color-info);
+}
+
+.neutral {
+  --tone: var(--color-text-muted);
+}

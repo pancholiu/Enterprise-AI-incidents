@@ -1,0 +1,224 @@
+/*
+ * Application shell. Mobile first: a top bar plus an off-canvas drawer.
+ * From 48rem (768 px) up, the drawer becomes a persistent sidebar.
+ * Media queries cannot read custom properties, so the breakpoint is written out.
+ */
+
+.shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Skip link: off screen until focused */
+.skipLink {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-skip-link);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skipLink:focus {
+  transform: none;
+}
+
+/* Top bar (mobile) */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.iconButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-text);
+}
+
+.iconButton:hover {
+  background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+.icon {
+  width: var(--space-5);
+  height: var(--space-5);
+  fill: none;
+}
+
+/* Brand */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.brandMark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+}
+
+.brandSub {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+}
+
+/* Drawer (mobile) */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  background-color: color-mix(in srgb, var(--color-bg) 70%, transparent);
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-drawer);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: var(--sidebar-width);
+  max-width: 85vw;
+  padding: var(--space-4);
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  /* visibility removes the closed drawer's links from the tab order and the
+     accessibility tree; transform alone would leave them focusable off screen. */
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition:
+    transform var(--duration-base) ease,
+    visibility var(--duration-base);
+}
+
+.sidebarOpen {
+  visibility: visible;
+  transform: none;
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Navigation */
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+  color: var(--color-text);
+}
+
+/* Styled from the ARIA state, so the visual and the accessible "current" never disagree. */
+.navLink[aria-current='page'] {
+  background-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  box-shadow: inset var(--space-1) 0 0 var(--color-primary-text);
+  color: var(--color-text);
+}
+
+.sidebarFooter {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Main content */
+.main {
+  padding: var(--space-5) var(--space-4);
+}
+
+/* Only ever focused programmatically by the skip link. */
+.main:focus {
+  outline: none;
+}
+
+/* Desktop: persistent sidebar */
+@media (min-width: 48rem) {
+  .shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  }
+
+  .topbar,
+  .backdrop,
+  .closeButton {
+    display: none;
+  }
+
+  .sidebar {
+    position: sticky;
+    grid-column: 1;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    z-index: auto;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
+  .main {
+    grid-column: 2;
+    padding: var(--space-6) var(--space-7);
+  }
+}
