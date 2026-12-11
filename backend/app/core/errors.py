@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.request_id import REQUEST_ID_HEADER
-from app.schemas.errors import ErrorDetail, ErrorResponse
+from app.schemas.errors import ErrorDetail, ErrorResponse, FieldError
 
 logger = logging.getLogger(__name__)
 
@@ -42,18 +42,31 @@ class AppError(Exception):
         super().__init__(self.message)
 
 
+class IncidentNotFoundError(AppError):
+    status_code = 404
+    code = "incident_not_found"
+    message = "The requested incident was not found."
+
+
 def _error_response(
     request: Request,
     status_code: int,
     code: str,
     message: str,
     headers: dict[str, str] | None = None,
+    details: list[FieldError] | None = None,
 ) -> JSONResponse:
     # The 500 handler runs outside RequestIdMiddleware, where the ContextVar is already reset,
     # so the ID is read from request.state, which lives in the ASGI scope.
     request_id = getattr(request.state, "request_id", None)
-    body = ErrorResponse(error=ErrorDetail(code=code, message=message, request_id=request_id))
-    return JSONResponse(status_code=status_code, content=body.model_dump(), headers=headers)
+    body = ErrorResponse(
+        error=ErrorDetail(code=code, message=message, request_id=request_id, details=details)
+    )
+    # Only `details` is dropped when empty, so `request_id: null` keeps its current shape.
+    exclude = {"error": {"details"}} if details is None else None
+    return JSONResponse(
+        status_code=status_code, content=body.model_dump(exclude=exclude), headers=headers
+    )
 
 
 async def _handle_app_error(request: Request, exc: AppError) -> JSONResponse:
@@ -69,8 +82,15 @@ async def _handle_http_exception(request: Request, exc: StarletteHTTPException) 
 
 
 async def _handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
-    # exc.errors() echoes submitted input values, so only a generic message is returned.
-    return _error_response(request, 422, "validation_error", "The request is invalid.")
+    # exc.errors() also carries `input` and `ctx`, which can echo submitted values,
+    # so only the location and the message are copied.
+    details = [
+        FieldError(field=".".join(str(part) for part in error["loc"]), message=error["msg"])
+        for error in exc.errors()
+    ]
+    return _error_response(
+        request, 422, "validation_error", "The request is invalid.", details=details
+    )
 
 
 async def _handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
