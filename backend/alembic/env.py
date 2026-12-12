@@ -4,6 +4,7 @@ from logging.config import fileConfig
 
 from alembic import context
 
+import app.models  # noqa: F401  (registers every model on Base.metadata for autogenerate)
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import create_db_engine

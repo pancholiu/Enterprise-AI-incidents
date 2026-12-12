@@ -19,7 +19,7 @@ The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vec
 - [x] T3 Frontend foundation
 - [x] T4 Database integration
 - [x] T5 Application layout & UI components
-- [ ] T6 Incident management API
+- [x] T6 Incident management API
 - [ ] T7 Incident management UI
 - [ ] T8 Containerization
 - [ ] T9 CI hardening, docs & release v0.1.0

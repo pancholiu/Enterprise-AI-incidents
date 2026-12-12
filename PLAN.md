@@ -113,6 +113,24 @@ Each task is a GitHub Issue in the "Phase 1" GitHub Project. `<N>` is the task's
 - The OpenAPI docs at `/docs` describe every incident endpoint, including the error responses. This is the contract T7 builds on.
 - Tests: service unit tests plus API integration tests against PostgreSQL. `ruff check` is clean and CI is green.
 
+**T6 design decisions (confirmed 2026-12-10)**
+1. **Validation error details.** `ErrorDetail` gets an optional `details: [{field, message}]` list, built only from Pydantic's `loc` and `msg`, never from `input`. T7 uses it to show field-level errors.
+2. **Pagination.** `limit`/`offset` query params. The response is `{items, total, limit, offset}`. Default `limit` 20, max 100. Order is `created_at DESC, id DESC` so pages are stable.
+3. **Enums.** `StrEnum` in Python. Stored as `VARCHAR` with a named `CHECK` constraint (not a native PostgreSQL `ENUM`, which is awkward to alter in migrations).
+4. **`resolved_at` rules.** Moving to `resolved` sets it. `resolved` → `resolved` keeps the original value. Reopening (`resolved` → anything else) clears it. Clients never set it directly. The rule is a pure function so it can be unit-tested without a database.
+5. **PATCH semantics.** Only the fields sent are applied (`exclude_unset`). An explicit `null` on a required field returns 422. An empty body is a no-op that returns the current incident.
+6. **Timestamps and IDs.** `timestamptz` columns. `created_at`/`updated_at` use `server_default=now()`, and `updated_at` also uses `onupdate`. UUIDs are generated in the app with `uuid4`.
+7. **Integration test isolation.** Override `get_db` with a session bound to an outer connection-level transaction using `join_transaction_mode="create_savepoint"`. Service commits become savepoints, and everything rolls back after each test.
+
+**T6 implementation stages** (one commit each)
+1. Model and migration: `app/models/incident.py`, import `app.models` in `alembic/env.py`, autogenerate and review the migration, verify upgrade → downgrade → upgrade.
+2. Error envelope extension: the `details` field and `IncidentNotFoundError` (404, `incident_not_found`), with unit tests.
+3. Schemas: `IncidentCreate`, `IncidentUpdate`, `IncidentRead`, `IncidentPage`, with field limits and unit tests.
+4. `IncidentService`: create, get, list, update, plus the `resolved_at` rule and a `get_incident_service` dependency, with unit tests.
+5. Router: `/api/v1/incidents` endpoints with documented 404/422 responses, plus unit API tests using a fake service.
+6. Integration tests against PostgreSQL using the isolation from decision 7.
+7. Contract review in `/docs`, `backend/README.md` endpoints, and the status sync.
+
 **T7 – Incident management UI**
 - TypeScript types and API functions for `/api/v1/incidents`, matching the T6 contract.
 - TanStack Query hooks for the incident list, detail, create and update. Mutations invalidate the list and the detail cache.

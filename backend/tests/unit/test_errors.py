@@ -3,10 +3,16 @@ import uuid
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
 
-from app.core.errors import AppError
+from app.core.errors import AppError, IncidentNotFoundError
 from app.main import create_app
 from tests.conftest import make_settings
+
+
+class _Payload(BaseModel):
+    title: str = Field(min_length=3)
+    count: int
 
 
 @pytest.fixture
@@ -25,6 +31,14 @@ def error_client() -> TestClient:
     @app.get("/_test/items/{item_id}")
     def item(item_id: int) -> dict:
         return {"id": item_id}
+
+    @app.post("/_test/payload")
+    def payload(body: _Payload) -> dict:
+        return body.model_dump()
+
+    @app.get("/_test/incident-missing")
+    def incident_missing() -> None:
+        raise IncidentNotFoundError()
 
     # raise_server_exceptions=False lets the 500 handler answer instead of re-raising.
     return TestClient(app, raise_server_exceptions=False)
@@ -61,6 +75,42 @@ def test_validation_error_does_not_echo_input(error_client: TestClient) -> None:
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "validation_error"
     assert "not-a-number" not in response.text
+
+
+def test_validation_error_lists_field_details(error_client: TestClient) -> None:
+    response = error_client.post("/_test/payload", json={"title": "zq", "count": "many-xyz"})
+
+    assert response.status_code == 422
+    details = response.json()["error"]["details"]
+    assert {d["field"] for d in details} == {"body.title", "body.count"}
+    assert all(set(d) == {"field", "message"} for d in details)
+    assert all(d["message"] for d in details)
+
+
+def test_validation_details_do_not_echo_submitted_values(error_client: TestClient) -> None:
+    response = error_client.post(
+        "/_test/payload", json={"title": "s3cr3t-value", "count": "s3cr3t-count"}
+    )
+
+    assert response.status_code == 422
+    assert "s3cr3t" not in response.text
+
+
+def test_non_validation_errors_have_no_details_key(error_client: TestClient) -> None:
+    response = error_client.get("/does-not-exist")
+
+    assert "details" not in response.json()["error"]
+
+
+def test_incident_not_found_uses_error_envelope(error_client: TestClient) -> None:
+    response = error_client.get("/_test/incident-missing")
+
+    assert response.status_code == 404
+    error = response.json()["error"]
+    assert error["code"] == "incident_not_found"
+    assert set(error) == {"code", "message", "request_id"}
+    assert error["message"]
+    assert error["request_id"] == response.headers["X-Request-ID"]
 
 
 def test_unhandled_exception_returns_500_without_leaking_details(
