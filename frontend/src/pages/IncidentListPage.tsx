@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router'
-import { ApiError } from '../api/errors.ts'
+import { errorStateProps } from '../api/errors.ts'
 import { Button } from '../components/Button.tsx'
 import { ButtonLink } from '../components/ButtonLink.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
@@ -28,14 +28,6 @@ import {
 import type { IncidentPage } from '../types/api.ts'
 import styles from './IncidentListPage.module.css'
 
-/** Only ApiError carries a safe message; anything else gets generic text. */
-function toErrorProps(error: Error) {
-  if (error instanceof ApiError) {
-    return { message: error.message, requestId: error.requestId }
-  }
-  return { message: 'Something went wrong. Please try again.' }
-}
-
 export function IncidentListPage() {
   // The URL is the single source of truth for filters and pagination (T7 decision 1).
   const [searchParams, setSearchParams] = useSearchParams()
@@ -54,7 +46,7 @@ export function IncidentListPage() {
     content = (
       <ErrorState
         title="Could not load incidents"
-        {...toErrorProps(error)}
+        {...errorStateProps(error)}
         onRetry={() => void refetch()}
       />
     )

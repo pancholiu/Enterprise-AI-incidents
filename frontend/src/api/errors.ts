@@ -37,6 +37,17 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * What an error state may show. Only ApiError carries a safe, user-facing message;
+ * anything else (a bug, a thrown string) gets generic text, so internals never reach the screen.
+ */
+export function errorStateProps(error: unknown): { message: string; requestId?: string } {
+  if (error instanceof ApiError) {
+    return { message: error.message, requestId: error.requestId }
+  }
+  return { message: 'Something went wrong. Please try again.' }
+}
+
 // Where FastAPI says the input was sent. Stripped so keys match form field names.
 const LOCATION_PREFIX = /^(body|query|path|header|cookie)\./
 
