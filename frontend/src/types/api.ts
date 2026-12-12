@@ -1,9 +1,20 @@
+/**
+ * One invalid input of a 422. Mirrors backend/app/schemas/errors.py.
+ * `field` is the dotted location, starting with where the input was sent: `body.title`, `query.status`.
+ */
+export interface FieldError {
+  field: string
+  message: string
+}
+
 /** Body of every failing backend response (docs/architecture.md, "API conventions"). */
 export interface ErrorEnvelope {
   error: {
     code: string
     message: string
     request_id: string | null
+    /** Only on validation errors (422). */
+    details?: FieldError[]
   }
 }
 
