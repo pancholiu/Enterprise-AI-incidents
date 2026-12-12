@@ -9,12 +9,9 @@ from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
 from app.models.incident import IncidentSeverity, IncidentStatus
 
 # Whitespace is stripped before the length check, so "   " fails min_length.
-Title = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)
-]
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)]
 Description = Annotated[
-    str, StringConstraints(strip_whitespace=True,
-                           min_length=1, max_length=10_000)
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10_000)
 ]
 AffectedService = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
