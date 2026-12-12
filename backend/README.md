@@ -86,6 +86,25 @@ The app starts even when the database is down. `/ready` reports it and recovers 
 | Reachable   | 200    | `{"status":"ready","checks":{"database":"ok"}}`              |
 | Unreachable | 503    | `{"status":"not_ready","checks":{"database":"unavailable"}}` |
 
+### Incidents
+
+| Endpoint                       | Success                 | Errors       | Purpose                                 |
+| ------------------------------ | ----------------------- | ------------ | --------------------------------------- |
+| `POST /api/v1/incidents`       | `201` incident          | `422`        | Create an incident; it starts as `open` |
+| `GET /api/v1/incidents`        | `200` page of incidents | `422`        | List incidents, newest first            |
+| `GET /api/v1/incidents/{id}`   | `200` incident          | `404`, `422` | Get one incident                        |
+| `PATCH /api/v1/incidents/{id}` | `200` incident          | `404`, `422` | Update only the fields sent in the body |
+
+There is no `DELETE`. Incidents are resolved, not removed, because their history is the knowledge source for later phases.
+
+- **Fields.** `title` (3–200 characters), `description` (1–10,000), `severity` (`low`, `medium` or `high`) and `affected_service` (1–100). Leading and trailing whitespace is stripped before the length check. `PATCH` also accepts `status` (`open`, `investigating` or `resolved`).
+- **Read-only fields.** The server sets `id`, `created_at`, `updated_at` and `resolved_at`. Unknown fields, including these, return `422`.
+- **`resolved_at`.** Set when the status changes to `resolved`, kept if it is already `resolved`, and cleared when the incident is reopened.
+- **`PATCH`.** Fields left out of the body keep their value. An explicit `null` returns `422`. An empty body changes nothing and returns the current incident.
+- **List query.** `status` and `severity` filter the results. `limit` (1–100, default 20) and `offset` (default 0) paginate them. The response is `{"items": [...], "total": n, "limit": 20, "offset": 0}`, where `total` counts every match for the filters. Results are ordered by `created_at` descending, then `id` descending, so pages are stable.
+
+The full contract, with request and response schemas, is at `/docs` when `DOCS_ENABLED=true`.
+
 ## Test and lint
 
 ```powershell
@@ -113,6 +132,14 @@ Errors share one envelope:
 ```json
 { "error": { "code": "not_found", "message": "The requested resource was not found.", "request_id": "..." } }
 ```
+
+Validation errors (`422`, code `validation_error`) add a `details` list with the path and message for each invalid field. It never echoes the submitted value:
+
+```json
+{ "error": { "code": "validation_error", "message": "The request is invalid.", "request_id": "...", "details": [{ "field": "body.title", "message": "String should have at least 3 characters" }] } }
+```
+
+An unknown incident ID returns `404` with code `incident_not_found`.
 
 Responses carry an `X-Request-ID` header, which also appears in the JSON logs. A safe incoming `X-Request-ID` is reused.
 
