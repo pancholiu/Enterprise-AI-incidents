@@ -1,5 +1,6 @@
-# Local infrastructure. Variables come from the root `.env` (see `.env.example`).
-# Only the database runs here for now; the application services are added later.
+# Local development stack. Variables come from the root `.env` (see `.env.example`).
+#   docker compose up --build      # db -> backend (migrations, then API) -> frontend
+# Source folders are bind-mounted, so code changes reload without rebuilding the images.
 
 name: enterprise-ai-incidents
 
@@ -25,6 +26,60 @@ services:
       timeout: 3s
       retries: 10
       start_period: 10s
+
+  backend:
+    build: ./backend
+    # Migrations run in the image entrypoint before this command starts.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app"]
+    init: true
+    environment:
+      APP_ENV: development
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DOCS_ENABLED: ${DOCS_ENABLED:-false}
+      # The browser runs on the host, so the allowed origin is the published frontend port.
+      CORS_ORIGINS: http://localhost:5173
+      # Inside the Compose network the database is reached by its service name.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-incidents}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-incidents}
+      # File events from a Windows host do not reach the container; poll for changes instead.
+      WATCHFILES_FORCE_POLLING: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Only the source folders are mounted: the host's .venv and .env stay out of the container.
+      - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic
+      - ./backend/scripts:/app/scripts
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # The slim image has no curl, so the liveness probe uses the Python standard library.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    # npm does not forward stop signals as PID 1; the init process does.
+    init: true
+    environment:
+      # Read by the browser on the host, so it points at the backend's published port.
+      VITE_API_BASE_URL: http://localhost:8000
+      WATCH_USE_POLLING: "true"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app
+      # Keeps the image's Linux node_modules instead of the host's. After changing dependencies,
+      # recreate it with `docker compose up --build --renew-anon-volumes frontend`.
+      - /app/node_modules
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres-data:
