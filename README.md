@@ -14,7 +14,7 @@ An AI-powered platform that helps IT professionals investigate, diagnose and res
 - [x] T5 Application layout & UI components
 - [x] T6 Incident management API
 - [x] T7 Incident management UI
-- [ ] T8 Containerization
+- [x] T8 Containerization
 - [ ] T9 CI hardening, docs & release v0.1.0
 
 ## Goals
@@ -74,12 +74,18 @@ The detailed Phase 1 backlog is in [PLAN.md](PLAN.md).
 
 ## Getting Started
 
-Setup and run instructions will be available with release `v0.1.0`.
-The target is a single command:
+Requires Docker with Compose v2. Full setup, test and troubleshooting instructions will be available with release `v0.1.0`.
 
-```bash
-docker compose up --build
+```powershell
+copy .env.example .env       # then set POSTGRES_PASSWORD
+docker compose up --build    # PostgreSQL, backend (runs migrations) and frontend
 ```
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:8000 (`/health`, `/ready`, `/api/v1/...`)
+- Optional sample data: `docker compose exec backend python scripts/seed_incidents.py`
+
+Source code is bind-mounted, so backend and frontend changes reload without rebuilding.
 
 ## License
 

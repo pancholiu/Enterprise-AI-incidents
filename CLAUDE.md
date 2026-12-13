@@ -21,7 +21,7 @@ The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vec
 - [x] T5 Application layout & UI components
 - [x] T6 Incident management API
 - [x] T7 Incident management UI
-- [ ] T8 Containerization
+- [x] T8 Containerization
 - [ ] T9 CI hardening, docs & release v0.1.0
 
 **Status sync rule:** whenever a task or phase status changes, update **every** place that shows status, in the same change:
@@ -71,10 +71,16 @@ Add commands here only once they exist and work.
 Run from the repository root. Requires a root `.env` copied from `.env.example`.
 
 ```powershell
-docker compose up -d db          # start PostgreSQL on 127.0.0.1:5432
-docker compose ps                # check that db is healthy
+docker compose up --build        # full stack: db, backend (migrates on start) :8000, frontend :5173
+docker compose up -d db          # only PostgreSQL on 127.0.0.1:5432 (for running the apps on the host)
+docker compose ps                # check service health
+docker compose logs -f backend   # follow a service's logs
+docker compose exec backend python scripts/seed_incidents.py   # seed sample incidents
+docker compose up --build --renew-anon-volumes frontend        # after changing frontend dependencies
 docker compose down              # stop (data kept); `down -v` also deletes the volume
 ```
+
+The containers read only the root `.env`, never `backend/.env` or `frontend/.env`. Stop host dev servers first: the stack uses ports 8000 and 5173.
 
 ### Backend
 
