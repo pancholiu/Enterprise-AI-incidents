@@ -1,0 +1,2 @@
+Database migrations. The URL comes from DATABASE_URL (see app/core/config.py).
+Run Alembic from backend/.

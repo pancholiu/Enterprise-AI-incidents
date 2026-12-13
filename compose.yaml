@@ -1,0 +1,94 @@
+# Local development stack. Variables come from the root `.env` (see `.env.example`).
+#   docker compose up --build      # db -> backend (migrations, then API) -> frontend
+# Source folders are bind-mounted, so code changes reload without rebuilding the images.
+
+name: enterprise-ai-incidents
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-incidents}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-incidents}
+    ports:
+      # Loopback only, so the database is not reachable from the network.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18+ images keep data in a versioned subdirectory of this path.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # `$$` defers expansion to the container shell. `-h 127.0.0.1` avoids reporting healthy
+      # during first-time initialization, when the temporary server has no TCP listener.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    build: ./backend
+    # Migrations run in the image entrypoint before this command starts.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app"]
+    init: true
+    environment:
+      APP_ENV: development
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DOCS_ENABLED: ${DOCS_ENABLED:-false}
+      # The browser runs on the host, so the allowed origin is the published frontend port.
+      CORS_ORIGINS: http://localhost:5173
+      # Inside the Compose network the database is reached by its service name.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-incidents}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-incidents}
+      # File events from a Windows host do not reach the container; poll for changes instead.
+      WATCHFILES_FORCE_POLLING: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Only the source folders are mounted: the host's .venv and .env stay out of the container.
+      - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic
+      - ./backend/scripts:/app/scripts
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # The slim image has no curl, so the liveness probe uses the Python standard library.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    # npm does not forward stop signals as PID 1; the init process does.
+    init: true
+    environment:
+      # Read by the browser on the host, so it points at the backend's published port.
+      VITE_API_BASE_URL: http://localhost:8000
+      WATCH_USE_POLLING: "true"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app
+      # Keeps the image's Linux node_modules instead of the host's. After changing dependencies,
+      # recreate it with `docker compose up --build --renew-anon-volumes frontend`.
+      - /app/node_modules
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      # Healthy once Vite answers, so `docker compose up --wait` does not return before the dev
+      # server listens. Alpine has BusyBox wget but no curl; 127.0.0.1 avoids resolving to IPv6.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+      start_interval: 1s
+
+volumes:
+  postgres-data:

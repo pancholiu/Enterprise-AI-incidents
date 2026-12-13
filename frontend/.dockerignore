@@ -1,0 +1,11 @@
+# Keep the build context small and free of secrets and host-specific files.
+# node_modules is excluded on purpose: the host's (Windows) native binaries do not run on Linux.
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+Dockerfile
+.dockerignore
