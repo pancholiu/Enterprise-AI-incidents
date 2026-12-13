@@ -200,17 +200,19 @@ function Pagination({ page, disabled, onChange }: PaginationProps) {
       <p className={styles.range} aria-live="polite">
         Showing {from}–{to} of {total}
       </p>
+      {/* aria-disabled, not disabled: reaching the last page switches Next off while it has
+          focus, and a natively disabled button would drop keyboard focus to <body>. */}
       <div className={styles.pageButtons}>
         <Button
           variant="secondary"
-          disabled={disabled || !hasPrevious}
+          aria-disabled={disabled || !hasPrevious}
           onClick={() => onChange(Math.max(0, page.offset - page.limit))}
         >
           Previous
         </Button>
         <Button
           variant="secondary"
-          disabled={disabled || !hasNext}
+          aria-disabled={disabled || !hasNext}
           onClick={() => onChange(page.offset + page.limit)}
         >
           Next

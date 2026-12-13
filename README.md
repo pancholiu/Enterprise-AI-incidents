@@ -13,7 +13,7 @@ An AI-powered platform that helps IT professionals investigate, diagnose and res
 - [x] T4 Database integration
 - [x] T5 Application layout & UI components
 - [x] T6 Incident management API
-- [ ] T7 Incident management UI
+- [x] T7 Incident management UI
 - [ ] T8 Containerization
 - [ ] T9 CI hardening, docs & release v0.1.0
 

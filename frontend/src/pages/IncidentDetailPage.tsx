@@ -201,7 +201,9 @@ function StatusChange({ incident }: { incident: Incident }) {
             if (update.isError) update.reset()
           }}
         />
-        <Button type="submit" loading={update.isPending} disabled={unchanged}>
+        {/* aria-disabled: after a save the status is unchanged again, and a natively disabled
+            button would drop keyboard focus to <body> right after the user pressed it. */}
+        <Button type="submit" loading={update.isPending} aria-disabled={unchanged}>
           Update status
         </Button>
       </form>

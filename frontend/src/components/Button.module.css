@@ -14,16 +14,23 @@
   line-height: var(--line-height-tight);
 }
 
-.button:disabled {
+/* `aria-disabled` looks the same as `disabled` but keeps focus (see Button.tsx). */
+.button:disabled,
+.button[aria-disabled='true'] {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+/* A loading button is busy, not refused: a wait cursor, not a "not allowed" one. */
+.button[aria-busy='true'] {
+  cursor: progress;
 }
 
 .primary {
   background-color: var(--color-primary);
 }
 
-.primary:hover:not(:disabled) {
+.primary:hover:not(:disabled, [aria-disabled='true']) {
   background-color: color-mix(in srgb, var(--color-primary) 85%, var(--color-text));
 }
 
@@ -32,7 +39,7 @@
   background-color: var(--color-surface);
 }
 
-.secondary:hover:not(:disabled) {
+.secondary:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--color-text-muted);
 }
 
@@ -43,7 +50,7 @@
   color: var(--color-danger);
 }
 
-.danger:hover:not(:disabled) {
+.danger:hover:not(:disabled, [aria-disabled='true']) {
   background-color: color-mix(in srgb, var(--color-danger) 25%, var(--color-surface));
 }
 
