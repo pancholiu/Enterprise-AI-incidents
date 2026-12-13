@@ -160,6 +160,41 @@ Each task is a GitHub Issue in the "Phase 1" GitHub Project. `<N>` is the task's
 - Annotated tag `v0.1.0` and a GitHub Release are created.
 - The Definition of Done checklist is verified.
 
+**T9 decisions (2026-12-13)**
+1. **Docker CI job.** Besides building the images, it starts the stack with `docker compose up --wait` and checks `/health`, `/ready` and the frontend. A build alone would miss a broken entrypoint or a migration that fails on startup. It uses `POSTGRES_PASSWORD` from the job environment, so no `.env` file is created in CI.
+2. **Concurrency and timeouts.** A new push cancels the superseded run on the same ref, and each job times out after 15 minutes instead of the 6-hour default.
+3. **Versions.** `frontend/package.json` moves from `0.0.0` to `0.1.0` to match `backend/pyproject.toml`. The backend version stays the single source shown by `/api/v1/info`.
+4. **Status before the tag.** The docs say "released as `v0.1.0`" in the commit that gets tagged, so the tagged README is correct. The tag and GitHub Release follow immediately after the phase merge.
+
+### Phase 1 Definition of Done
+
+Checked before the phase PR into `main` is merged:
+
+- [ ] Every Phase 1 issue (T1–T9) has a merged PR into `phase/1-foundation`.
+- [ ] CI is green on `phase/1-foundation`: `backend`, `frontend` and `docker` jobs.
+- [ ] Branch protection on `main` and `phase/*` requires the three CI checks.
+- [ ] From a fresh clone, `copy .env.example .env`, setting `POSTGRES_PASSWORD` and `docker compose up --build` gives a working app at http://localhost:5173 with `/ready` returning `200`.
+- [ ] An incident can be created, listed, filtered, viewed, edited, resolved, reopened and deleted from the UI; a seeded incident cannot be deleted.
+- [ ] `ruff check .`, `ruff format --check .` and `pytest` (with `TEST_DATABASE_URL`) pass in `backend/`; `npm run lint`, `npm run typecheck` and `npm run build` pass in `frontend/`.
+- [ ] No secrets are tracked: `git ls-files` shows only `.env.example` files, and `git check-ignore .env` prints `.env`.
+- [ ] Error responses use the envelope and leak no internals; `/ready` returns no error details.
+- [ ] Docs match the code: README (setup, run, test, troubleshooting), `backend/README.md`, `frontend/README.md`, `docs/architecture.md`, `CHANGELOG.md`.
+- [ ] Status is synced everywhere (`CLAUDE.md`, `README.md`, `CHANGELOG.md`).
+- [ ] The app version is `0.1.0` in `backend/pyproject.toml` and `frontend/package.json`, and `/api/v1/info` reports it.
+
+### Release steps (developer)
+
+```powershell
+# 1. Phase PR into main (merge commit), listing every issue
+gh pr create --base main --head phase/1-foundation --title "Phase 1: Application Foundation (v0.1.0)" `
+  --body "Closes #1`nCloses #2`nCloses #3`nCloses #4`nCloses #5`nCloses #6`nCloses #7`nCloses #10`nCloses #11"
+# 2. After merging, tag main and publish the release
+git switch main; git pull
+git tag -a v0.1.0 -m "v0.1.0: Phase 1, Application Foundation"
+git push origin v0.1.0
+gh release create v0.1.0 --title "v0.1.0: Application Foundation" --notes-file <file with the 0.1.0 section of CHANGELOG.md>
+```
+
 ## 4. Branching and commit strategy
 - **Phase branches with task branches**:
   - `phase/1-foundation` is created from `main`.

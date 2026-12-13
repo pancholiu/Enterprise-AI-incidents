@@ -8,7 +8,7 @@ Guidance for Claude Code when working in this repository.
 
 The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vector search, LLM orchestration, MCP, AI security, model evaluation and LLMOps.
 
-- **Current phase:** Phase 1, Application Foundation (target release `v0.1.0`). No AI features yet.
+- **Current phase:** Phase 1, Application Foundation, complete (release `v0.1.0`). No AI features yet. Phase 2 starts only after the release is validated.
 - **Plan and backlog:** [PLAN.md](PLAN.md)
 - **Architecture and conventions:** [docs/architecture.md](docs/architecture.md)
 
@@ -22,12 +22,13 @@ The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vec
 - [x] T6 Incident management API
 - [x] T7 Incident management UI
 - [x] T8 Containerization
-- [ ] T9 CI hardening, docs & release v0.1.0
+- [x] T9 CI hardening, docs & release v0.1.0
 
 **Status sync rule:** whenever a task or phase status changes, update **every** place that shows status, in the same change:
 
-1. `CLAUDE.md`: this "Current status" checklist.
+1. `CLAUDE.md`: this "Current status" checklist and the "Current phase" line.
 2. `README.md`: the "Status" banner, the "Phase 1 progress" checklist and the "Roadmap" table.
+3. `CHANGELOG.md`: a release adds its version section; other notable changes go under `[Unreleased]`.
 
 When a new status location is added, add it to this list.
 
