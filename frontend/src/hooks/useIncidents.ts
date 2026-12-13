@@ -1,6 +1,12 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '../api/errors.ts'
-import { createIncident, getIncident, listIncidents, updateIncident } from '../api/incidents.ts'
+import {
+  createIncident,
+  deleteIncident,
+  getIncident,
+  listIncidents,
+  updateIncident,
+} from '../api/incidents.ts'
 import type { IncidentCreate, IncidentListParams, IncidentUpdate } from '../types/api.ts'
 
 /**
@@ -73,6 +79,23 @@ export function useUpdateIncident(id: string) {
     mutationFn: (body: IncidentUpdate) => updateIncident(id, body),
     onSuccess: (incident) => {
       queryClient.setQueryData(incidentKeys.detail(id), incident)
+      return queryClient.invalidateQueries({ queryKey: incidentKeys.lists() })
+    },
+    networkMode: 'always',
+  })
+}
+
+/**
+ * The detail entry is removed, not invalidated: invalidating would refetch a 404, and keeping it
+ * would let Back show the deleted incident from cache. Every list may contain it, so all are
+ * invalidated. The caller navigates away in its own `onSuccess`.
+ */
+export function useDeleteIncident(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => deleteIncident(id),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: incidentKeys.detail(id), exact: true })
       return queryClient.invalidateQueries({ queryKey: incidentKeys.lists() })
     },
     networkMode: 'always',

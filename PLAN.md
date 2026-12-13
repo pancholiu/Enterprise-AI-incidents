@@ -109,7 +109,7 @@ Each task is a GitHub Issue in the "Phase 1" GitHub Project. `<N>` is the task's
   - `GET /{id}`: detail, returning `404` in the standard error envelope
   - `PATCH /{id}`: update. Moving to `resolved` sets `resolved_at`.
 - Layering: router → `IncidentService` → model. Routers use Pydantic schemas only.
-- No `DELETE`. Incidents are closed, not removed, because incident history is the RAG source in Phase 2.
+- No `DELETE`. Incidents are closed, not removed, because incident history is the RAG source in Phase 2. *(Superseded in T7, 2026-12-12: `DELETE` was added, but the seeded sample history is protected and cannot be deleted. See T7.)*
 - The OpenAPI docs at `/docs` describe every incident endpoint, including the error responses. This is the contract T7 builds on.
 - Tests: service unit tests plus API integration tests against PostgreSQL. `ruff check` is clean and CI is green.
 
@@ -141,6 +141,7 @@ Each task is a GitHub Issue in the "Phase 1" GitHub Project. `<N>` is the task's
   - loading, empty and error states
 - Incident detail page: shows every field and lets the user change the status.
 - Create/edit form: client-side validation, with API validation errors shown in a readable form.
+- Delete (added 2026-12-12): `DELETE /api/v1/incidents/{id}` removes an incident permanently (`204`). Incidents with `is_protected` (the seeded sample history) are refused with `409 incident_protected`. The detail page asks for confirmation and explains why protected incidents cannot be deleted.
 - Built only with the T5 components and design tokens. No new UI dependencies.
 - `npm run lint`, `tsc --noEmit` and `npm run build` pass, and the CI frontend job is green.
 

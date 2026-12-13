@@ -3,6 +3,9 @@
 Inserts rows directly through the ORM (not the API) so ``created_at`` can be spread over the
 past months. Output is deterministic for a given ``--seed``.
 
+Seeded incidents are marked ``is_protected``: the API refuses to delete them (409), so the
+sample history stays complete for demos and, later, for retrieval and evaluation.
+
 Usage (from ``backend/`` with the virtual environment active)::
 
     python scripts/seed_incidents.py                 # 300 incidents, refuses if table not empty
@@ -489,6 +492,7 @@ def build_incident(rng: random.Random, now: datetime) -> Incident:
         created_at=created_at,
         updated_at=updated_at,
         resolved_at=resolved_at,
+        is_protected=True,
     )
 
 

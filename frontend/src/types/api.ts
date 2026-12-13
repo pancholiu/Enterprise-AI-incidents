@@ -45,6 +45,8 @@ export interface Incident {
   created_at: string
   updated_at: string
   resolved_at: string | null
+  /** Sample data: can be edited but never deleted (DELETE returns 409 `incident_protected`). */
+  is_protected: boolean
 }
 
 /** GET /api/v1/incidents. */

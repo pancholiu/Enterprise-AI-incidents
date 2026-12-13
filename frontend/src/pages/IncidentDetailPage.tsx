@@ -1,17 +1,18 @@
-import { useState, type FormEvent } from 'react'
-import { useParams } from 'react-router'
+import { useId, useState, type FormEvent } from 'react'
+import { useNavigate, useParams } from 'react-router'
 import { errorStateProps, fieldErrors } from '../api/errors.ts'
 import { isIncidentNotFound } from '../api/incidents.ts'
 import { Button } from '../components/Button.tsx'
 import { ButtonLink } from '../components/ButtonLink.tsx'
 import { Card } from '../components/Card.tsx'
+import { Dialog } from '../components/Dialog.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { ErrorState } from '../components/ErrorState.tsx'
 import { FormField } from '../components/FormField.tsx'
 import { LoadingState } from '../components/LoadingState.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { StatusBadge } from '../components/StatusBadge.tsx'
-import { useIncident, useUpdateIncident } from '../hooks/useIncidents.ts'
+import { useDeleteIncident, useIncident, useUpdateIncident } from '../hooks/useIncidents.ts'
 import { formatDateTime } from '../lib/dates.ts'
 import {
   SEVERITY_PRESENTATION,
@@ -85,6 +86,8 @@ export function IncidentDetailPage() {
             {/* pre-wrap keeps the line breaks of a multi-line description; React escapes the text. */}
             <p className={styles.description}>{incident.description}</p>
           </Card>
+          {/* Last in the main column: at the bottom of the page on every screen size. */}
+          <DeleteIncident incident={incident} />
         </div>
 
         <div className={styles.side}>
@@ -218,6 +221,81 @@ function StatusChange({ incident }: { incident: Incident }) {
       <p className={styles.announcement} role="status">
         {announcement}
       </p>
+    </Card>
+  )
+}
+
+/**
+ * Permanent deletion, confirmed in a dialog. Protected incidents (the sample history) show why
+ * they cannot be deleted; the backend refuses them anyway (409), so this is guidance, not the guard.
+ *
+ * The mutation lives here, outside the dialog, so it keeps running and still navigates if the
+ * dialog is dismissed (Escape) while the request is in flight.
+ */
+function DeleteIncident({ incident }: { incident: Incident }) {
+  const navigate = useNavigate()
+  const remove = useDeleteIncident(incident.id)
+  const [confirming, setConfirming] = useState(false)
+  const noteId = useId()
+  const error = remove.error ? errorStateProps(remove.error) : undefined
+
+  const openConfirm = () => {
+    remove.reset() // An error from an earlier attempt is stale once the dialog opens again.
+    setConfirming(true)
+  }
+  const closeConfirm = () => setConfirming(false)
+
+  const confirmDelete = () => {
+    remove.mutate(undefined, {
+      // `replace`: Back must not return to the page of an incident that no longer exists.
+      onSuccess: () => navigate('/incidents', { replace: true }),
+    })
+  }
+
+  return (
+    <Card title="Delete incident">
+      <p id={noteId} className={styles.note}>
+        {incident.is_protected
+          ? 'This is a sample incident. Sample incidents are kept as reference history and cannot be deleted.'
+          : 'Deleting removes the incident permanently. To close it, change its status to Resolved instead.'}
+      </p>
+      <Button
+        variant="danger"
+        className={styles.alignStart}
+        disabled={incident.is_protected}
+        aria-describedby={noteId}
+        aria-haspopup="dialog"
+        onClick={openConfirm}
+      >
+        Delete incident
+      </Button>
+
+      <Dialog
+        open={confirming}
+        onClose={closeConfirm}
+        title="Delete this incident?"
+        description={`"${incident.title}" will be deleted permanently. This cannot be undone.`}
+      >
+        {error && (
+          <div className={styles.formError} role="alert">
+            <p>{error.message}</p>
+            {error.requestId && (
+              <p className={styles.requestId}>
+                Request ID: <code>{error.requestId}</code>
+              </p>
+            )}
+          </div>
+        )}
+        <div className={styles.confirmActions}>
+          <Button variant="danger" loading={remove.isPending} onClick={confirmDelete}>
+            Delete incident
+          </Button>
+          {/* Focus starts on the safe choice, so Enter right after opening deletes nothing. */}
+          <Button variant="secondary" data-autofocus onClick={closeConfirm}>
+            Cancel
+          </Button>
+        </div>
+      </Dialog>
     </Card>
   )
 }

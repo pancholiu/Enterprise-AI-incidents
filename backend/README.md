@@ -88,17 +88,17 @@ The app starts even when the database is down. `/ready` reports it and recovers 
 
 ### Incidents
 
-| Endpoint                       | Success                 | Errors       | Purpose                                 |
-| ------------------------------ | ----------------------- | ------------ | --------------------------------------- |
-| `POST /api/v1/incidents`       | `201` incident          | `422`        | Create an incident; it starts as `open` |
-| `GET /api/v1/incidents`        | `200` page of incidents | `422`        | List incidents, newest first            |
-| `GET /api/v1/incidents/{id}`   | `200` incident          | `404`, `422` | Get one incident                        |
-| `PATCH /api/v1/incidents/{id}` | `200` incident          | `404`, `422` | Update only the fields sent in the body |
+| Endpoint                        | Success                 | Errors              | Purpose                                 |
+| ------------------------------- | ----------------------- | ------------------- | --------------------------------------- |
+| `POST /api/v1/incidents`        | `201` incident          | `422`               | Create an incident; it starts as `open` |
+| `GET /api/v1/incidents`         | `200` page of incidents | `422`               | List incidents, newest first            |
+| `GET /api/v1/incidents/{id}`    | `200` incident          | `404`, `422`        | Get one incident                        |
+| `PATCH /api/v1/incidents/{id}`  | `200` incident          | `404`, `422`        | Update only the fields sent in the body |
+| `DELETE /api/v1/incidents/{id}` | `204` no body           | `404`, `409`, `422` | Delete an incident permanently          |
 
-There is no `DELETE`. Incidents are resolved, not removed, because their history is the knowledge source for later phases.
-
+- **Protected incidents.** `is_protected` incidents (the sample history from `scripts/seed_incidents.py`) can be read and updated, but `DELETE` returns `409` with code `incident_protected`. Only the seed script sets the flag; the API never accepts it.
 - **Fields.** `title` (3–200 characters), `description` (1–10,000), `severity` (`low`, `medium` or `high`) and `affected_service` (1–100). Leading and trailing whitespace is stripped before the length check. `PATCH` also accepts `status` (`open`, `investigating` or `resolved`).
-- **Read-only fields.** The server sets `id`, `created_at`, `updated_at` and `resolved_at`. Unknown fields, including these, return `422`.
+- **Read-only fields.** The server sets `id`, `created_at`, `updated_at`, `resolved_at` and `is_protected`. Unknown fields, including these, return `422`.
 - **`resolved_at`.** Set when the status changes to `resolved`, kept if it is already `resolved`, and cleared when the incident is reopened.
 - **`PATCH`.** Fields left out of the body keep their value. An explicit `null` returns `422`. An empty body changes nothing and returns the current incident.
 - **List query.** `status` and `severity` filter the results. `limit` (1–100, default 20) and `offset` (default 0) paginate them. The response is `{"items": [...], "total": n, "limit": 20, "offset": 0}`, where `total` counts every match for the filters. Results are ordered by `created_at` descending, then `id` descending, so pages are stable.
@@ -139,7 +139,7 @@ Validation errors (`422`, code `validation_error`) add a `details` list with the
 { "error": { "code": "validation_error", "message": "The request is invalid.", "request_id": "...", "details": [{ "field": "body.title", "message": "String should have at least 3 characters" }] } }
 ```
 
-An unknown incident ID returns `404` with code `incident_not_found`.
+An unknown incident ID returns `404` with code `incident_not_found`. Deleting a protected incident returns `409` with code `incident_protected`.
 
 Responses carry an `X-Request-ID` header, which also appears in the JSON logs. A safe incoming `X-Request-ID` is reused.
 

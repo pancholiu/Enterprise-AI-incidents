@@ -48,6 +48,14 @@ class IncidentNotFoundError(AppError):
     message = "The requested incident was not found."
 
 
+class IncidentProtectedError(AppError):
+    """409, not 403: the refusal comes from the incident's state, not from who is asking."""
+
+    status_code = 409
+    code = "incident_protected"
+    message = "This incident is protected sample data and cannot be deleted."
+
+
 def _error_response(
     request: Request,
     status_code: int,

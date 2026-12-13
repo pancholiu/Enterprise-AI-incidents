@@ -7,6 +7,7 @@
   gap: var(--space-5);
 }
 
+.main,
 .side {
   display: flex;
   flex-direction: column;
@@ -90,6 +91,24 @@
 .requestId {
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
+}
+
+/* Delete */
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.alignStart {
+  align-self: flex-start;
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 /* Never `display: none` when empty: some screen readers miss text added to a hidden live region. */

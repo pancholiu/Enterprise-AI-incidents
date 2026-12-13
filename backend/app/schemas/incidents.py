@@ -61,6 +61,7 @@ class IncidentRead(BaseModel):
     created_at: datetime
     updated_at: datetime
     resolved_at: datetime | None
+    is_protected: bool
 
 
 class IncidentPage(BaseModel):

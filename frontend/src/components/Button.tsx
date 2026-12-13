@@ -2,8 +2,11 @@ import type { ButtonHTMLAttributes } from 'react'
 import styles from './Button.module.css'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** `primary` for the main action on a page, `secondary` for the rest. Matches `ButtonLink`. */
-  variant?: 'primary' | 'secondary'
+  /**
+   * `primary` for the main action on a page, `secondary` for the rest (both match `ButtonLink`).
+   * `danger` only for destructive actions, such as confirming a delete.
+   */
+  variant?: 'primary' | 'secondary' | 'danger'
   /** Shows a spinner and disables the button, e.g. while a mutation is pending. */
   loading?: boolean
 }

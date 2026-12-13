@@ -88,7 +88,7 @@ def test_create_rejects_invalid_severity(severity: Any) -> None:
     assert _error_fields(exc_info.value) == {"severity"}
 
 
-@pytest.mark.parametrize("field", ["status", "resolved_at", "id", "unexpected"])
+@pytest.mark.parametrize("field", ["status", "resolved_at", "is_protected", "id", "unexpected"])
 def test_create_rejects_unknown_or_server_owned_fields(field: str) -> None:
     with pytest.raises(ValidationError) as exc_info:
         IncidentCreate.model_validate(_valid_create(**{field: "anything"}))
@@ -147,7 +147,7 @@ def test_update_rejects_invalid_status(status: str) -> None:
     assert _error_fields(exc_info.value) == {"status"}
 
 
-@pytest.mark.parametrize("field", ["resolved_at", "created_at", "id", "unexpected"])
+@pytest.mark.parametrize("field", ["resolved_at", "created_at", "is_protected", "id", "unexpected"])
 def test_update_rejects_unknown_or_server_owned_fields(field: str) -> None:
     with pytest.raises(ValidationError) as exc_info:
         IncidentUpdate.model_validate({field: "anything"})
@@ -170,6 +170,7 @@ def _orm_incident() -> Incident:
         created_at=now,
         updated_at=now,
         resolved_at=None,
+        is_protected=False,
     )
 
 
@@ -181,6 +182,7 @@ def test_read_builds_from_orm_object() -> None:
     assert incident.id == orm.id
     assert incident.status is IncidentStatus.OPEN
     assert incident.resolved_at is None
+    assert incident.is_protected is False
 
 
 def test_read_serializes_enums_as_lowercase_values() -> None:

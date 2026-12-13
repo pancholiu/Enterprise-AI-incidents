@@ -36,6 +36,17 @@
   border-color: var(--color-text-muted);
 }
 
+/* Tinted, not solid: --color-danger is a light red, too pale behind white text. */
+.danger {
+  border-color: var(--color-danger);
+  background-color: color-mix(in srgb, var(--color-danger) 15%, var(--color-surface));
+  color: var(--color-danger);
+}
+
+.danger:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-danger) 25%, var(--color-surface));
+}
+
 .spinner {
   flex-shrink: 0;
   width: var(--space-4);

@@ -44,6 +44,11 @@ export function createIncident(body: IncidentCreate): Promise<Incident> {
   return apiRequest<Incident>(BASE_PATH, { method: 'POST', body })
 }
 
+/** Permanent. A protected incident is refused with 409 `incident_protected`. */
+export function deleteIncident(id: string): Promise<void> {
+  return apiRequest<void>(`${BASE_PATH}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
 /** Sends only the keys present in `body` (PATCH semantics). */
 export function updateIncident(id: string, body: IncidentUpdate): Promise<Incident> {
   return apiRequest<Incident>(`${BASE_PATH}/${encodeURIComponent(id)}`, { method: 'PATCH', body })
