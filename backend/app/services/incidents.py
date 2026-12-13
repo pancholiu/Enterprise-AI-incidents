@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import IncidentNotFoundError
+from app.core.errors import IncidentNotFoundError, IncidentProtectedError
 from app.models.incident import Incident, IncidentSeverity, IncidentStatus
 from app.schemas.incidents import IncidentCreate, IncidentUpdate
 
@@ -68,6 +68,14 @@ class IncidentService:
         self._session.commit()
         self._session.refresh(incident)
         return incident
+
+    def delete(self, incident_id: uuid.UUID) -> None:
+        """Delete permanently. Protected incidents (the sample history) are refused."""
+        incident = self.get(incident_id)
+        if incident.is_protected:
+            raise IncidentProtectedError()
+        self._session.delete(incident)
+        self._session.commit()
 
     # Defined last: inside the class body, the name `list` refers to this method once it
     # exists, so a later signature annotated with `list[...]` would break.

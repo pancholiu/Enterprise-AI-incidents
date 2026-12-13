@@ -1,9 +1,10 @@
-import { ApiError } from '../api/errors.ts'
+import { errorStateProps } from '../api/errors.ts'
 import { ButtonLink } from '../components/ButtonLink.tsx'
 import { Card } from '../components/Card.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { ErrorState } from '../components/ErrorState.tsx'
 import { LoadingState } from '../components/LoadingState.tsx'
+import { NewIncidentButton } from '../components/NewIncidentButton.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { StatusBadge, type StatusTone } from '../components/StatusBadge.tsx'
 import { useAppInfo } from '../hooks/useAppInfo.ts'
@@ -16,21 +17,13 @@ const ENVIRONMENT_TONE: Record<string, StatusTone> = {
   production: 'warning',
 }
 
-/** Only ApiError carries a safe message; anything else gets generic text. */
-function toErrorProps(error: Error) {
-  if (error instanceof ApiError) {
-    return { message: error.message, requestId: error.requestId }
-  }
-  return { message: 'Something went wrong. Please try again.' }
-}
-
 export function OverviewPage() {
   return (
     <>
       <PageHeader
         title="Overview"
         description="Backend status and application details at a glance."
-        actions={<ButtonLink to="/incidents/new">New incident</ButtonLink>}
+        actions={<NewIncidentButton />}
       />
 
       <div className={styles.grid}>
@@ -40,7 +33,12 @@ export function OverviewPage() {
 
       <EmptyState
         title="Incident metrics coming soon"
-        description="Open incidents, mean time to resolve and trends will appear here once incident management is available."
+        description="Open incidents, mean time to resolve and trends will appear here in a later release. Until then, review and filter incidents on the Incidents page."
+        action={
+          <ButtonLink to="/incidents" variant="secondary">
+            View incidents
+          </ButtonLink>
+        }
       />
     </>
   )
@@ -57,7 +55,7 @@ function ReadinessCard() {
     content = (
       <ErrorState
         title="Could not check readiness"
-        {...toErrorProps(error)}
+        {...errorStateProps(error)}
         onRetry={() => void refetch()}
       />
     )
@@ -106,7 +104,7 @@ function ApplicationCard() {
     content = (
       <ErrorState
         title="Could not load application info"
-        {...toErrorProps(error)}
+        {...errorStateProps(error)}
         onRetry={() => void refetch()}
       />
     )

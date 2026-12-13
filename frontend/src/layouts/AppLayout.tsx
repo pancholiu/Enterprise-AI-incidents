@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { BackendStatus } from '../components/BackendStatus.tsx'
 import styles from './AppLayout.module.css'
 
 const SIDEBAR_ID = 'app-sidebar'
 const MAIN_ID = 'main-content'
+// Same breakpoint as AppLayout.module.css: from here up the drawer is a persistent sidebar.
+const DESKTOP_QUERY = '(min-width: 48rem)'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', end: true },
-  { to: '/incidents', label: 'Incidents', end: true },
-  { to: '/incidents/new', label: 'New incident', end: false },
+  // Not `end`: "Incidents" stays current on an incident's detail and edit pages too.
+  { to: '/incidents', label: 'Incidents', end: false },
 ] as const
 
 function Brand() {
@@ -47,6 +49,7 @@ export function AppLayout() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
 
   // Close the drawer on every navigation, including a click on the current page's link
   // (each navigation gets a new key). Adjusting state during render avoids an extra
@@ -57,6 +60,18 @@ export function AppLayout() {
     setLastLocationKey(location.key)
     setIsDrawerOpen(false)
   }
+
+  // On a page change, move focus to the main region, as a full page load would reset it.
+  // Without this, focus stays on the link that was clicked (now gone from the page) and falls
+  // back to <body>, and screen readers are not told that the page changed. Only the pathname
+  // counts: a filter or pagination change keeps focus on the control the user is using.
+  const lastPathname = useRef(location.pathname)
+  useEffect(() => {
+    if (location.pathname === lastPathname.current) return
+    lastPathname.current = location.pathname
+    // ScrollRestoration owns the scroll position; focus must not scroll on its own.
+    mainRef.current?.focus({ preventScroll: true })
+  }, [location.pathname])
 
   // Explicit dismissals (Escape, backdrop, close button) return focus to the menu button,
   // so keyboard users are not left on a hidden element.
@@ -73,18 +88,32 @@ export function AppLayout() {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') closeDrawer()
     }
+    // Widening the window past the breakpoint turns the drawer into the sidebar: close it,
+    // or the page behind would stay inert with no backdrop to explain why.
+    const desktop = window.matchMedia(DESKTOP_QUERY)
+    function handleBreakpoint() {
+      if (desktop.matches) setIsDrawerOpen(false)
+    }
     document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    desktop.addEventListener('change', handleBreakpoint)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      desktop.removeEventListener('change', handleBreakpoint)
+    }
   }, [isDrawerOpen, closeDrawer])
 
   return (
     <div className={styles.shell}>
+      {/* Top of the page on a new page, the previous position on Back and Forward. */}
+      <ScrollRestoration />
+
       <a href={`#${MAIN_ID}`} className={styles.skipLink}>
         Skip to content
       </a>
 
-      {/* Mobile only: hidden by CSS on wide screens. */}
-      <header className={styles.topbar}>
+      {/* Mobile only: hidden by CSS on wide screens. While the drawer is open, the page behind
+          it is inert, so Tab stays in the drawer instead of reaching content under the backdrop. */}
+      <header className={styles.topbar} inert={isDrawerOpen}>
         <button
           ref={menuButtonRef}
           type="button"
@@ -136,8 +165,14 @@ export function AppLayout() {
         </div>
       </div>
 
-      {/* tabIndex -1 lets the skip link move focus here, not just scroll. */}
-      <main id={MAIN_ID} tabIndex={-1} className={styles.main}>
+      {/* tabIndex -1 lets the skip link and page changes move focus here, not just scroll. */}
+      <main
+        ref={mainRef}
+        id={MAIN_ID}
+        tabIndex={-1}
+        className={styles.main}
+        inert={isDrawerOpen}
+      >
         <Outlet />
       </main>
     </div>

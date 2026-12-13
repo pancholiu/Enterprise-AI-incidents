@@ -1,4 +1,4 @@
-import type { ErrorEnvelope } from '../types/api.ts'
+import type { ErrorEnvelope, FieldError } from '../types/api.ts'
 import { API_BASE_URL } from './config.ts'
 import { ApiError } from './errors.ts'
 
@@ -66,6 +66,7 @@ function toHttpError(response: Response, text: string): ApiError {
     status: response.status,
     code: envelope?.error.code,
     requestId: envelope?.error.request_id ?? response.headers.get('X-Request-ID') ?? undefined,
+    details: envelope?.error.details,
   })
 }
 
@@ -74,10 +75,22 @@ function parseEnvelope(text: string): ErrorEnvelope | undefined {
     const data = JSON.parse(text) as Partial<ErrorEnvelope> | null
     const error = data?.error
     if (typeof error?.code === 'string' && typeof error.message === 'string') {
-      return { error }
+      // A malformed `details` is dropped, not fatal: the code and message are still useful.
+      const details = isFieldErrorList(error.details) ? error.details : undefined
+      return { error: { ...error, details } }
     }
   } catch {
     // Not JSON.
   }
   return undefined
+}
+
+function isFieldErrorList(value: unknown): value is FieldError[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item: Partial<FieldError> | null) =>
+        typeof item?.field === 'string' && typeof item.message === 'string',
+    )
+  )
 }

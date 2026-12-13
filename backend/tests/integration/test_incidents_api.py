@@ -39,6 +39,7 @@ def _insert(
     severity: IncidentSeverity = IncidentSeverity.LOW,
     status: IncidentStatus = IncidentStatus.OPEN,
     created_at: datetime = PAST,
+    is_protected: bool = False,
 ) -> Incident:
     """Insert directly, with an explicit ``created_at`` (``now()`` is fixed per transaction)."""
     incident = Incident(
@@ -49,6 +50,7 @@ def _insert(
         affected_service="seed",
         created_at=created_at,
         updated_at=created_at,
+        is_protected=is_protected,
     )
     session.add(incident)
     session.commit()
@@ -74,6 +76,7 @@ def test_create_then_get_returns_the_stored_incident(api_client: TestClient) -> 
     assert created["title"] == "Disk full"  # stripped before it reached the database
     assert created["status"] == "open"
     assert created["resolved_at"] is None
+    assert created["is_protected"] is False  # the server default, not set by the client
     assert created["created_at"] is not None
     assert created["updated_at"] is not None
     assert datetime.fromisoformat(created["created_at"]).tzinfo is not None
@@ -244,10 +247,50 @@ def test_empty_patch_is_a_no_op(api_client: TestClient, db_session: Session) -> 
     assert datetime.fromisoformat(response.json()["updated_at"]) == PAST
 
 
+# --- Delete ---------------------------------------------------------------------------
+
+
+def test_delete_removes_the_incident(api_client: TestClient) -> None:
+    created = _create(api_client)
+    url = f"{BASE_URL}/{created['id']}"
+
+    response = api_client.delete(url)
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert api_client.get(url).status_code == 404
+    assert _list(api_client)["total"] == 0
+
+
+def test_delete_protected_returns_409_and_keeps_the_row(
+    api_client: TestClient, db_session: Session
+) -> None:
+    incident = _insert(db_session, is_protected=True)
+    url = f"{BASE_URL}/{incident.id}"
+
+    response = api_client.delete(url)
+
+    assert response.status_code == 409
+    error = response.json()["error"]
+    assert error["code"] == "incident_protected"
+    assert error["request_id"]
+    assert api_client.get(url).json()["is_protected"] is True
+
+
+def test_patch_cannot_unprotect_an_incident(api_client: TestClient, db_session: Session) -> None:
+    incident = _insert(db_session, is_protected=True)
+    url = f"{BASE_URL}/{incident.id}"
+
+    response = api_client.patch(url, json={"is_protected": False})
+
+    assert response.status_code == 422
+    assert api_client.delete(url).status_code == 409
+
+
 # --- Errors ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("method", ["get", "patch"])
+@pytest.mark.parametrize("method", ["get", "patch", "delete"])
 def test_unknown_id_returns_404_envelope(api_client: TestClient, method: str) -> None:
     kwargs: dict[str, Any] = {"json": {"title": "Renamed"}} if method == "patch" else {}
 

@@ -18,6 +18,9 @@ _NOT_FOUND: dict[int | str, dict[str, Any]] = {
 _INVALID: dict[int | str, dict[str, Any]] = {
     422: {"model": ErrorResponse, "description": "Validation error"}
 }
+_PROTECTED: dict[int | str, dict[str, Any]] = {
+    409: {"model": ErrorResponse, "description": "Incident is protected and cannot be deleted"}
+}
 
 router = APIRouter(prefix="/incidents", tags=["incidents"])
 
@@ -75,3 +78,14 @@ def get_incident(incident_id: uuid.UUID, service: Service) -> IncidentRead:
 )
 def update_incident(incident_id: uuid.UUID, data: IncidentUpdate, service: Service) -> IncidentRead:
     return IncidentRead.model_validate(service.update(incident_id, data))
+
+
+# 204 makes FastAPI send no body.
+@router.delete(
+    "/{incident_id}",
+    status_code=204,
+    summary="Delete an incident permanently",
+    responses={**_NOT_FOUND, **_PROTECTED, **_INVALID},
+)
+def delete_incident(incident_id: uuid.UUID, service: Service) -> None:
+    service.delete(incident_id)

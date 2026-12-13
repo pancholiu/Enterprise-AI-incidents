@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.dependencies import get_incident_service
-from app.core.errors import IncidentNotFoundError
+from app.core.errors import IncidentNotFoundError, IncidentProtectedError
 from app.models.incident import Incident, IncidentSeverity, IncidentStatus
 from app.schemas.incidents import IncidentCreate, IncidentUpdate
 
@@ -41,6 +41,7 @@ class FakeIncidentService:
             created_at=NOW,
             updated_at=NOW,
             resolved_at=None,
+            is_protected=False,
             **data.model_dump(),
         )
         self.incidents[incident.id] = incident
@@ -57,6 +58,11 @@ class FakeIncidentService:
         for field, value in data.model_dump(exclude_unset=True).items():
             setattr(incident, field, value)
         return incident
+
+    def delete(self, incident_id: uuid.UUID) -> None:
+        if self.get(incident_id).is_protected:
+            raise IncidentProtectedError()
+        del self.incidents[incident_id]
 
     def list(self, **kwargs: Any) -> tuple[list[Incident], int]:
         self.list_calls.append(kwargs)
@@ -93,9 +99,11 @@ def test_create_returns_201_with_incident(client: TestClient, service: FakeIncid
         "created_at",
         "updated_at",
         "resolved_at",
+        "is_protected",
     }
     assert body["status"] == "open"
     assert body["resolved_at"] is None
+    assert body["is_protected"] is False
     assert uuid.UUID(body["id"]) in service.incidents
 
 
@@ -111,12 +119,17 @@ def test_create_with_invalid_payload_returns_422_envelope(
     assert service.incidents == {}
 
 
-def test_create_rejects_client_supplied_resolved_at(
-    client: TestClient, service: FakeIncidentService
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("resolved_at", NOW.isoformat()), ("is_protected", True)],
+)
+def test_create_rejects_server_owned_fields(
+    client: TestClient, service: FakeIncidentService, field: str, value: Any
 ) -> None:
-    response = client.post(BASE_URL, json={**VALID_PAYLOAD, "resolved_at": NOW.isoformat()})
+    response = client.post(BASE_URL, json={**VALID_PAYLOAD, field: value})
 
     assert response.status_code == 422
+    assert service.incidents == {}
 
 
 # --- GET list -------------------------------------------------------------------------
@@ -236,24 +249,86 @@ def test_patch_explicit_null_returns_422(client: TestClient, service: FakeIncide
     assert response.json()["error"]["details"][0]["field"] == "body.title"
 
 
+def test_patch_rejects_is_protected(client: TestClient, service: FakeIncidentService) -> None:
+    created = _create(client)
+
+    response = client.patch(f"{BASE_URL}/{created['id']}", json={"is_protected": True})
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "body.is_protected"
+
+
+# --- DELETE ---------------------------------------------------------------------------
+
+
+def test_delete_returns_204_without_body(client: TestClient, service: FakeIncidentService) -> None:
+    created = _create(client)
+
+    response = client.delete(f"{BASE_URL}/{created['id']}")
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert service.incidents == {}
+
+
+def test_delete_protected_returns_409_envelope(
+    client: TestClient, service: FakeIncidentService
+) -> None:
+    created = _create(client)
+    incident_id = uuid.UUID(created["id"])
+    service.incidents[incident_id].is_protected = True
+
+    response = client.delete(f"{BASE_URL}/{incident_id}")
+
+    assert response.status_code == 409
+    error = response.json()["error"]
+    assert error["code"] == "incident_protected"
+    assert error["message"]
+    assert incident_id in service.incidents
+
+
+def test_delete_unknown_id_returns_404_envelope(
+    client: TestClient, service: FakeIncidentService
+) -> None:
+    response = client.delete(f"{BASE_URL}/{uuid.uuid4()}")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "incident_not_found"
+
+
+def test_delete_malformed_id_returns_422(client: TestClient, service: FakeIncidentService) -> None:
+    response = client.delete(f"{BASE_URL}/not-a-uuid")
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "path.incident_id"
+
+
 # --- Method not allowed and OpenAPI ---------------------------------------------------
 
 
-def test_delete_returns_405(client: TestClient, service: FakeIncidentService) -> None:
-    response = client.delete(f"{BASE_URL}/{uuid.uuid4()}")
+def test_put_returns_405(client: TestClient, service: FakeIncidentService) -> None:
+    response = client.put(f"{BASE_URL}/{uuid.uuid4()}", json=VALID_PAYLOAD)
 
     assert response.status_code == 405
     assert response.json()["error"]["code"] == "method_not_allowed"
 
 
-def test_openapi_documents_error_envelope(client: TestClient) -> None:
-    paths = client.get("/openapi.json").json()["paths"]
+@pytest.mark.parametrize(
+    ("method", "codes"),
+    [
+        ("get", ("404", "422")),
+        ("patch", ("404", "422")),
+        ("delete", ("404", "409", "422")),
+    ],
+)
+def test_openapi_documents_error_envelope(
+    client: TestClient, method: str, codes: tuple[str, ...]
+) -> None:
+    item = client.get("/openapi.json").json()["paths"][f"{BASE_URL}/{{incident_id}}"]
     error_ref = "#/components/schemas/ErrorResponse"
 
-    item = paths[f"{BASE_URL}/{{incident_id}}"]
-    for method in ("get", "patch"):
-        for code in ("404", "422"):
-            schema = item[method]["responses"][code]["content"]["application/json"]["schema"]
-            assert schema == {"$ref": error_ref}
-        assert item[method]["summary"]
-        assert item[method]["tags"] == ["incidents"]
+    for code in codes:
+        schema = item[method]["responses"][code]["content"]["application/json"]["schema"]
+        assert schema == {"$ref": error_ref}
+    assert item[method]["summary"]
+    assert item[method]["tags"] == ["incidents"]

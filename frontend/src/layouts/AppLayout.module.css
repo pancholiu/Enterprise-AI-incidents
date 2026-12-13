@@ -187,7 +187,7 @@
   padding: var(--space-5) var(--space-4);
 }
 
-/* Only ever focused programmatically by the skip link. */
+/* Only ever focused programmatically, by the skip link or a page change. */
 .main:focus {
   outline: none;
 }

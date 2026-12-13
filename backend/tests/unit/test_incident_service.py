@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from app.core.errors import IncidentNotFoundError
+from app.core.errors import IncidentNotFoundError, IncidentProtectedError
 from app.models.incident import Incident, IncidentSeverity, IncidentStatus
 from app.schemas.incidents import IncidentUpdate
 from app.services.incidents import IncidentService, next_resolved_at
@@ -24,9 +24,13 @@ class FakeSession:
     def __init__(self, *incidents: Incident) -> None:
         self._incidents = {incident.id: incident for incident in incidents}
         self.commits = 0
+        self.deleted: list[Incident] = []
 
     def get(self, _model: type, incident_id: uuid.UUID) -> Incident | None:
         return self._incidents.get(incident_id)
+
+    def delete(self, instance: Incident) -> None:
+        self.deleted.append(instance)
 
     def commit(self) -> None:
         self.commits += 1
@@ -35,7 +39,9 @@ class FakeSession:
         return None
 
 
-def _incident(status: IncidentStatus, resolved_at: datetime | None = None) -> Incident:
+def _incident(
+    status: IncidentStatus, resolved_at: datetime | None = None, *, is_protected: bool = False
+) -> Incident:
     return Incident(
         id=uuid.uuid4(),
         title="Disk full",
@@ -46,6 +52,7 @@ def _incident(status: IncidentStatus, resolved_at: datetime | None = None) -> In
         created_at=EARLIER,
         updated_at=EARLIER,
         resolved_at=resolved_at,
+        is_protected=is_protected,
     )
 
 
@@ -190,5 +197,38 @@ def test_update_raises_domain_error_for_unknown_id() -> None:
 
     with pytest.raises(IncidentNotFoundError):
         service.update(uuid.uuid4(), IncidentUpdate(status=IncidentStatus.RESOLVED))
+
+    assert session.commits == 0
+
+
+# --- delete ---------------------------------------------------------------------------
+
+
+def test_delete_removes_and_commits() -> None:
+    incident = _incident(IncidentStatus.OPEN)
+    service, session = _service(incident)
+
+    service.delete(incident.id)
+
+    assert session.deleted == [incident]
+    assert session.commits == 1
+
+
+def test_delete_refuses_protected_incident() -> None:
+    incident = _incident(IncidentStatus.RESOLVED, resolved_at=EARLIER, is_protected=True)
+    service, session = _service(incident)
+
+    with pytest.raises(IncidentProtectedError):
+        service.delete(incident.id)
+
+    assert session.deleted == []
+    assert session.commits == 0
+
+
+def test_delete_raises_domain_error_for_unknown_id() -> None:
+    service, session = _service()
+
+    with pytest.raises(IncidentNotFoundError):
+        service.delete(uuid.uuid4())
 
     assert session.commits == 0
