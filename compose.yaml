@@ -80,6 +80,15 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    healthcheck:
+      # Healthy once Vite answers, so `docker compose up --wait` does not return before the dev
+      # server listens. Alpine has BusyBox wget but no curl; 127.0.0.1 avoids resolving to IPv6.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+      start_interval: 1s
 
 volumes:
   postgres-data:
