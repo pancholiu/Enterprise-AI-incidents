@@ -9,7 +9,6 @@ const MAIN_ID = 'main-content'
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', end: true },
   { to: '/incidents', label: 'Incidents', end: true },
-  { to: '/incidents/new', label: 'New incident', end: false },
 ] as const
 
 function Brand() {

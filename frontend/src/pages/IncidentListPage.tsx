@@ -1,11 +1,11 @@
 import { Link, useSearchParams } from 'react-router'
 import { errorStateProps } from '../api/errors.ts'
 import { Button } from '../components/Button.tsx'
-import { ButtonLink } from '../components/ButtonLink.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { ErrorState } from '../components/ErrorState.tsx'
 import { FormField } from '../components/FormField.tsx'
 import { LoadingState } from '../components/LoadingState.tsx'
+import { NewIncidentButton } from '../components/NewIncidentButton.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { StatusBadge } from '../components/StatusBadge.tsx'
 import { useIncidents } from '../hooks/useIncidents.ts'
@@ -78,7 +78,7 @@ export function IncidentListPage() {
       <PageHeader
         title="Incidents"
         description="Track, filter and review technical incidents across your systems."
-        actions={<ButtonLink to="/incidents/new">New incident</ButtonLink>}
+        actions={<NewIncidentButton />}
       />
 
       <Filters
@@ -254,7 +254,7 @@ function ListEmptyState({ page, filtered, onClearFilters, onFirstPage }: ListEmp
     <EmptyState
       title="No incidents yet"
       description="Incidents you report will appear here with their severity and status."
-      action={<ButtonLink to="/incidents/new">New incident</ButtonLink>}
+      action={<NewIncidentButton />}
     />
   )
 }

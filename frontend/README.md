@@ -42,9 +42,10 @@ The application is served on `http://localhost:5173`. The port is fixed because 
 | --------------------- | --------------- |
 | `/`                   | Overview        |
 | `/incidents`          | Incident list   |
-| `/incidents/new`      | Create incident |
 | `/incidents/:id`      | Incident detail |
 | `/incidents/:id/edit` | Edit incident   |
+
+New incidents are created in a dialog opened by the "New incident" button (Overview and Incidents pages), not on a page of their own.
 
 The pages are placeholders for now. Any other path shows a "not found" page.
 

@@ -6,8 +6,20 @@ import type {
   IncidentUpdate,
 } from '../types/api.ts'
 import { apiRequest } from './client.ts'
+import { ApiError } from './errors.ts'
 
 const BASE_PATH = '/api/v1/incidents'
+
+/**
+ * Whether a `getIncident` error means "there is no incident at this address":
+ * - 404 `incident_not_found`: a well-formed id that does not exist (or no longer does).
+ * - 422: the only input of GET /incidents/{id} is the path id, so a 422 means it is not a UUID.
+ * Any other failure (network, 5xx, a 404 without the envelope) is a real error with a retry.
+ */
+export function isIncidentNotFound(error: Error): boolean {
+  if (!(error instanceof ApiError)) return false
+  return (error.status === 404 && error.code === 'incident_not_found') || error.status === 422
+}
 
 /** Lists incidents, newest first. Unset filters are left out of the query string. */
 export function listIncidents(

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
-import { ApiError, errorStateProps, fieldErrors } from '../api/errors.ts'
+import { errorStateProps, fieldErrors } from '../api/errors.ts'
+import { isIncidentNotFound } from '../api/incidents.ts'
 import { Button } from '../components/Button.tsx'
 import { ButtonLink } from '../components/ButtonLink.tsx'
 import { Card } from '../components/Card.tsx'
@@ -19,17 +20,6 @@ import {
 } from '../lib/incidentPresentation.ts'
 import type { Incident, IncidentStatus } from '../types/api.ts'
 import styles from './IncidentDetailPage.module.css'
-
-/**
- * Both mean "there is no incident at this address", so both get the not-found state:
- * - 404 `incident_not_found`: a well-formed id that does not exist (or no longer does).
- * - 422: the only input of GET /incidents/{id} is the path id, so a 422 means it is not a UUID.
- * Any other failure (network, 5xx, a 404 without the envelope) is a real error with a retry.
- */
-function isIncidentNotFound(error: Error): boolean {
-  if (!(error instanceof ApiError)) return false
-  return (error.status === 404 && error.code === 'incident_not_found') || error.status === 422
-}
 
 const backToList = (
   <ButtonLink to="/incidents" variant="secondary">

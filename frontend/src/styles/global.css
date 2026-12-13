@@ -74,6 +74,11 @@ pre {
   font-family: var(--font-family-mono);
 }
 
+/* A modal dialog is open: the page behind it must not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* Focus: visible for keyboard users only */
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--color-primary-text);

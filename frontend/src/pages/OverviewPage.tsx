@@ -1,9 +1,9 @@
 import { ApiError } from '../api/errors.ts'
-import { ButtonLink } from '../components/ButtonLink.tsx'
 import { Card } from '../components/Card.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { ErrorState } from '../components/ErrorState.tsx'
 import { LoadingState } from '../components/LoadingState.tsx'
+import { NewIncidentButton } from '../components/NewIncidentButton.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { StatusBadge, type StatusTone } from '../components/StatusBadge.tsx'
 import { useAppInfo } from '../hooks/useAppInfo.ts'
@@ -30,7 +30,7 @@ export function OverviewPage() {
       <PageHeader
         title="Overview"
         description="Backend status and application details at a glance."
-        actions={<ButtonLink to="/incidents/new">New incident</ButtonLink>}
+        actions={<NewIncidentButton />}
       />
 
       <div className={styles.grid}>
