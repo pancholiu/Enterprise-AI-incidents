@@ -88,7 +88,7 @@ frontend/src/
 - Error responses never include stack traces, exception messages, SQL, credentials, hostnames or other internal details. Those are logged server-side with the same `request_id`.
 - **Pagination:** list endpoints take `limit` (default 20, max 100) and `offset` query parameters and return `{ "items": [...], "total": n, "limit": l, "offset": o }`. The sort order is always deterministic (it ends with a unique column).
 - **Partial updates:** `PATCH` applies only the fields present in the body. Sending `null` for a required field is a validation error.
-- **No hard deletes for incidents:** incident history is a data source for later phases, so incidents are closed, not removed.
+- **Deleting incidents:** incident history is a data source for later phases, so incidents are normally closed (`resolved`), not removed. `DELETE` exists for mistakes and test data, but protected incidents (the seeded sample history) cannot be deleted and return `409 incident_protected`.
 
 ### Persistence conventions
 
@@ -113,6 +113,7 @@ frontend/src/
 - `backend/tests/integration/`: tests against a real PostgreSQL instance (service container in CI). The schema is created with `alembic upgrade head`, not `create_all`. Each test runs inside an outer transaction that is rolled back afterwards (the session uses `join_transaction_mode="create_savepoint"`), so tests leave no rows behind.
 - Tests are written alongside each feature, not afterwards.
 - The frontend is validated through linting, type checking and a production build in CI.
+- A CI `docker` job builds both images, starts the Compose stack and checks `/health`, `/ready` and the frontend, so Dockerfile, entrypoint and startup migration failures are caught before merge.
 
 ## 9. Git workflow
 
