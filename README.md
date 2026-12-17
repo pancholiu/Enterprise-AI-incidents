@@ -2,7 +2,7 @@
 
 An AI-powered platform that helps IT professionals investigate, diagnose and resolve technical incidents. It draws on historical incidents, technical documentation, operational runbooks and enterprise tools.
 
-> **Status:** Phase 1 — Application Foundation, complete and released as `v0.1.0` completed.
+> **Status:** Phase 1 — Application Foundation, complete and released as `v0.1.0`.
 > No AI features are implemented yet. This phase establishes the full-stack foundation they will be built on. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Goals
