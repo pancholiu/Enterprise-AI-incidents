@@ -2,20 +2,8 @@
 
 An AI-powered platform that helps IT professionals investigate, diagnose and resolve technical incidents. It draws on historical incidents, technical documentation, operational runbooks and enterprise tools.
 
-> **Status:** Phase 1 — Application Foundation, complete and released as `v0.1.0`.
+> **Status:** Phase 1 — Application Foundation, complete and released as `v0.1.0` completed.
 > No AI features are implemented yet. This phase establishes the full-stack foundation they will be built on. See [CHANGELOG.md](CHANGELOG.md).
-
-### Phase 1 progress
-
-- [x] T1 Project Setup
-- [x] T2 Backend foundation
-- [x] T3 Frontend foundation
-- [x] T4 Database integration
-- [x] T5 Application layout & UI components
-- [x] T6 Incident management API
-- [x] T7 Incident management UI
-- [x] T8 Containerization
-- [x] T9 CI hardening, docs & release v0.1.0
 
 ## Goals
 
@@ -68,7 +56,7 @@ Directories are added as the tasks that need them are implemented.
 | Phase | Focus                                                          | Status      |
 | ----- | -------------------------------------------------------------- | ----------- |
 | 1     | Application foundation (frontend, backend, database, CI)       | Done (`v0.1.0`) |
-| 2+    | Knowledge ingestion, embeddings and semantic search            | Planned     |
+| 2     | Knowledge ingestion, embeddings and semantic search            | Planned     |
 |       | RAG-based incident analysis                                    | Planned     |
 |       | MCP integration with enterprise tools                          | Planned     |
 |       | AI security playground                                         | Planned     |
