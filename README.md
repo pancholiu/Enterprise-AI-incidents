@@ -55,12 +55,13 @@ Directories are added as the tasks that need them are implemented.
 
 | Phase | Focus                                                          | Status      |
 | ----- | -------------------------------------------------------------- | ----------- |
-| 1     | Application foundation (frontend, backend, database, CI)       | Done (`v0.1.0`) |
-| 2     | Knowledge ingestion, embeddings and semantic search            | Planned     |
-|       | RAG-based incident analysis                                    | Planned     |
-|       | MCP integration with enterprise tools                          | Planned     |
-|       | AI security playground                                         | Planned     |
-|       | Model evaluation, LLMOps and observability                     | Planned     |
+| 1     | Application foundation (frontend, backend, database, CI)       | Completed   |
+| 2     | Data Engineering & Knowledge Base                              | In progress |
+| 3     | Knowledge ingestion, embeddings and semantic search            | Planned     |
+| 4     | RAG-based incident analysis                                    | Planned     |
+| 5     | MCP integration with enterprise tools                          | Planned     |
+| 6     | AI security playground                                         | Planned     |
+| 7     | Model evaluation, LLMOps and observability                     | Planned     |
 
 The detailed Phase 1 backlog is in [PLAN.md](PLAN.md).
 
