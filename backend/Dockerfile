@@ -17,7 +17,6 @@ WORKDIR /app
 COPY pyproject.toml README.md alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app
-COPY scripts ./scripts
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 # Editable install: the package metadata (used for the app version) lives in site-packages,

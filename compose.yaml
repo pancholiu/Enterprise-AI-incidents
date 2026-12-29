@@ -48,7 +48,6 @@ services:
       # Only the source folders are mounted: the host's .venv and .env stay out of the container.
       - ./backend/app:/app/app
       - ./backend/alembic:/app/alembic
-      - ./backend/scripts:/app/scripts
     depends_on:
       db:
         condition: service_healthy

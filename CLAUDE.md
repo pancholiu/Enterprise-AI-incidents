@@ -24,7 +24,7 @@ The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vec
 - [x] T8 Containerization
 - [x] T9 CI hardening, docs & release v0.1.0
 
-**Status sync rule:** whenever a task or phase status changes, update **every** place that shows status, in the same change:
+**Status sync rule:** whenever a stage or phase status changes, update **every** place that shows status, in the same change:
 
 1. `CLAUDE.md`: this "Current status" checklist and the "Current phase" line.
 2. `README.md`: the "Status" banner, the "Phase 1 progress" checklist and the "Roadmap" table.
@@ -35,7 +35,7 @@ When a new status location is added, add it to this list.
 ## Working agreement
 
 - The developer writes the code. Claude acts as a senior architect and mentor: explain decisions and trade-offs, review critically, and challenge unnecessary complexity.
-- Work on **one backlog task at a time**. Give acceptance criteria, then **wait for confirmation** before starting the next task.
+- Work on **one backlog stage at a time**. Give acceptance criteria, then **wait for confirmation** before starting the next stage.
 - Do not start Phase 2 until Phase 1 is completed and validated.
 - **Claude never commits, pushes, tags or creates remotes.** The developer owns all Git history. Claude may suggest Conventional Commit messages and review staged changes.
 - Inspect existing files and conventions before modifying anything. Do not overwrite functionality or make major architectural changes without discussing them first.
@@ -49,10 +49,10 @@ When a new status location is added, add it to this list.
 - API errors use a consistent envelope and never leak exception details, credentials or infrastructure information.
 - Modular monolith: no microservices, Kubernetes or premature abstractions.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `ci:`, `refactor:`).
-- Each phase is a GitHub Project and each task is a GitHub Issue.
+- Each phase is a GitHub Project and each stage is a GitHub Issue.
 - Branch model (details in [docs/architecture.md](docs/architecture.md#9-git-workflow)):
   - Phase branch `phase/<number>-<theme>` (e.g. `phase/1-foundation`), created from `main`.
-  - Task branches `<issue-number>/<type>/<short-description>` (e.g. `12/feat/backend-foundation`), created from the phase branch and squash-merged back into it via PR with `Refs #<issue-number>`.
+  - Stage branches `<issue-number>/<type>/<short-description>` (e.g. `12/feat/backend-foundation`), created from the phase branch and squash-merged back into it via PR with `Refs #<issue-number>`.
   - When every issue in the phase is done, the phase branch merges into `main` (merge commit) via a PR listing `Closes #...` for each issue. Then `main` is tagged.
 
 ## Stack

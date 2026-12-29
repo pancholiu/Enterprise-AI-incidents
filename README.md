@@ -49,7 +49,7 @@ The application is a **modular monolith**: a single deployable backend organized
 └── README.md
 ```
 
-Directories are added as the tasks that need them are implemented.
+Directories are added as the stages that need them are implemented.
 
 ## Roadmap
 
