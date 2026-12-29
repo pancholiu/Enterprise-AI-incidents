@@ -117,7 +117,7 @@ frontend/src/
 
 ## 9. Git workflow
 
-- **Planning:** each phase is a GitHub Project. Each task is a GitHub Issue in that project.
+- **Planning:** each phase is a GitHub Project. Each stage is a GitHub Issue in that project.
 - **Branch model:**
 
   ```text
@@ -132,14 +132,14 @@ frontend/src/
 | --- | --- | --- | --- | --- |
 | Default | `main` | — | — | — |
 | Phase | `phase/<number>-<theme>` (e.g. `phase/1-foundation`) | `main` | `main`, when every issue in the phase is done | Merge commit |
-| Task | `<issue-number>/<type>/<short-description>` (e.g. `12/feat/backend-foundation`) | its phase branch | its phase branch | Squash merge |
+| Stage | `<issue-number>/<type>/<short-description>` (e.g. `12/feat/backend-foundation`) | its phase branch | its phase branch | Squash merge |
 
-- In task branch names:
+- In stage branch names:
   - `<issue-number>`: the GitHub issue number, without `#`.
   - `<type>`: a Conventional Commit type (`feat`, `fix`, `chore`, `docs`, `test`, `ci`, `refactor`).
   - `<short-description>`: lowercase kebab-case, a few words.
-- **Squash merge for tasks** keeps one clean commit per issue on the phase branch. **Merge commit for phases** keeps those per-issue commits visible in `main`'s history.
-- **Closing issues:** GitHub only auto-closes issues when a PR merges into the default branch (`main`). Task PRs reference their issue with `Refs #<issue-number>`. The phase PR into `main` lists `Closes #<issue-number>` for every issue in the phase.
+- **Squash merge for stages** keeps one clean commit per issue on the phase branch. **Merge commit for phases** keeps those per-issue commits visible in `main`'s history.
+- **Closing issues:** GitHub only auto-closes issues when a PR merges into the default branch (`main`). Stages PRs reference their issue with `Refs #<issue-number>`. The phase PR into `main` lists `Closes #<issue-number>` for every issue in the phase.
 - **Releases:** after a phase branch merges, `main` is tagged with an annotated semantic version tag (`v0.1.0`) and a GitHub Release is published. The phase branch is then deleted.
 - **Protection:** once CI exists, `main` and `phase/*` require passing CI checks and a pull request, so there are no direct pushes.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `ci:`, `refactor:`.
