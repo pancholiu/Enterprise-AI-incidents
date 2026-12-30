@@ -9,7 +9,7 @@ Guidance for Claude Code when working in this repository.
 The long-term goal is to demonstrate AI engineering skills: RAG, embeddings, vector search, LLM orchestration, MCP, AI security, model evaluation and LLMOps.
 
 - **Current phase:** Phase 1, Application Foundation, complete (release `v0.1.0`). No AI features yet. Phase 2 starts only after the release is validated.
-- **Plan and backlog:** [PLAN.md](PLAN.md)
+- **Plan and backlog:** [docs/phase-2-plan.md](docs/phase-2-plan.md)
 - **Architecture and conventions:** [docs/architecture.md](docs/architecture.md)
 
 ## Current status
