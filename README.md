@@ -150,4 +150,4 @@ Troubleshooting for running on the host is in [backend/README.md](backend/README
 
 ## License
 
-To be defined.
+Released under the [MIT License](LICENSE).
