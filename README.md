@@ -2,8 +2,8 @@
 
 An AI-powered platform that helps IT professionals investigate, diagnose and resolve technical incidents. It draws on historical incidents, technical documentation, operational runbooks and enterprise tools.
 
-> **Status:** Phase 1 — Application Foundation, complete and released as `v0.1.0`.
-> No AI features are implemented yet. This phase establishes the full-stack foundation they will be built on. See [CHANGELOG.md](CHANGELOG.md).
+> **Status:** Phase 2 — Data Engineering & Knowledge Base, in progress. Phase 1 is complete and released as `v0.1.0`.
+> No AI features are implemented yet. This phase builds the data foundation they will use. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Goals
 
@@ -39,13 +39,12 @@ The application is a **modular monolith**: a single deployable backend organized
 ```text
 .
 ├── .github/workflows/   # CI: backend, frontend and Docker jobs
-├── backend/             # FastAPI application, Alembic migrations, tests, seed script
+├── backend/             # FastAPI application, Alembic migrations, tests
 ├── frontend/            # React + Vite application
-├── docs/                # Architecture conventions and ADRs
+├── docs/                # Architecture conventions, ADRs and phase plans
 ├── compose.yaml         # Local development stack (db, backend, frontend)
 ├── .env.example         # Template for the root .env read by Docker Compose
 ├── CHANGELOG.md
-├── PLAN.md              # Phase 1 plan and backlog
 └── README.md
 ```
 
@@ -63,7 +62,7 @@ Directories are added as the stages that need them are implemented.
 | 6     | AI security playground                                         | Planned     |
 | 7     | Model evaluation, LLMOps and observability                     | Planned     |
 
-The detailed Phase 1 backlog is in [PLAN.md](PLAN.md).
+The detailed Phase 2 plan is in [docs/plans/phase-2-plan.md](docs/plans/phase-2-plan.md).
 
 ## Getting Started
 
@@ -103,11 +102,7 @@ This starts PostgreSQL, then the backend (which applies the database migrations 
 | API docs | http://localhost:8000/docs | Only with `DOCS_ENABLED=true` in `.env`              |
 | Database | `127.0.0.1:5432`       | Port set by `POSTGRES_PORT`; reachable from this machine only |
 
-Load sample incidents (optional). They are protected from deletion:
-
-```powershell
-docker compose exec backend python scripts/seed_incidents.py
-```
+The incident list starts empty. A new set of sample incidents is being built in Phase 2.
 
 Source folders are bind-mounted, so backend and frontend changes reload without rebuilding. Other useful commands:
 
@@ -147,7 +142,7 @@ npm run build
 | The sidebar shows `offline` | The backend is not running or not healthy yet. Check `docker compose ps` and `docker compose logs backend`. A CORS mismatch also shows as `offline`: the frontend must be opened at `http://localhost:5173`. |
 | `/ready` returns `503` | The backend cannot reach the database. Check that `db` is healthy in `docker compose ps`. The response intentionally contains no error details; they are in the backend logs. |
 | The frontend fails after a dependency change | The container keeps its own `node_modules`. Recreate it: `docker compose up --build --renew-anon-volumes frontend`. |
-| Code changes do not reload | Make sure the change is inside a mounted folder (`backend/app`, `backend/alembic`, `backend/scripts` or `frontend/`). Changes to `backend/pyproject.toml` or a Dockerfile need `docker compose up --build`. |
+| Code changes do not reload | Make sure the change is inside a mounted folder (`backend/app`, `backend/alembic` or `frontend/`). Changes to `backend/pyproject.toml` or a Dockerfile need `docker compose up --build`. |
 | `/docs` returns `404` | API docs are off by default. Set `DOCS_ENABLED=true` in `.env` and restart: `docker compose up -d backend`. |
 | The backend exits at start with `no such file or directory` or `$'\r': command not found` | `docker-entrypoint.sh` was checked out with CRLF line endings. The repository enforces LF through `.gitattributes`; run `git config core.autocrlf false` and check out again. |
 
@@ -155,4 +150,4 @@ Troubleshooting for running on the host is in [backend/README.md](backend/README
 
 ## License
 
-To be defined.
+Released under the [MIT License](LICENSE).

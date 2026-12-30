@@ -55,10 +55,10 @@ The UI talks to the incident API under `/api/v1/incidents` (see [backend/README.
 - **Incident list:** title, severity, status, affected service and created date, newest first. Filter by status and severity, and page through results 20 at a time. Filters and the page live in the URL (`/incidents?status=open&severity=high&offset=20`), so refresh, Back/Forward and shared links keep the view. Invalid URL values fall back to defaults.
 - **Incident detail:** every field, including `resolved_at` once the incident is resolved. The status is changed here, as a separate action from editing.
 - **Create and edit:** one shared form. Client-side validation matches the backend limits, and field errors returned by the API (`422` with `details`) are shown on the matching field. Edit sends only the fields that changed.
-- **Delete:** permanent, from the detail page, after a confirmation dialog. Sample incidents created by the seed script are protected: the button is disabled with an explanation, and the API refuses them with `409 incident_protected`.
+- **Delete:** permanent, from the detail page, after a confirmation dialog. Protected incidents (sample history) cannot be deleted: the button is disabled with an explanation, and the API refuses them with `409 incident_protected`.
 - **Loading, empty and error states** on every page. Errors show only the safe message and request ID from the API.
 
-To fill the list with sample data, run `python scripts/seed_incidents.py` from `backend/` with its virtual environment active (`--reset` replaces existing incidents).
+The list starts empty. A new set of sample incidents is being built in Phase 2.
 
 ### Keyboard and screen reader support
 

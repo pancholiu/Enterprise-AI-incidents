@@ -96,7 +96,7 @@ The app starts even when the database is down. `/ready` reports it and recovers 
 | `PATCH /api/v1/incidents/{id}`  | `200` incident          | `404`, `422`        | Update only the fields sent in the body |
 | `DELETE /api/v1/incidents/{id}` | `204` no body           | `404`, `409`, `422` | Delete an incident permanently          |
 
-- **Protected incidents.** `is_protected` incidents (the sample history from `scripts/seed_incidents.py`) can be read and updated, but `DELETE` returns `409` with code `incident_protected`. Only the seed script sets the flag; the API never accepts it.
+- **Protected incidents.** `is_protected` incidents (sample history) can be read and updated, but `DELETE` returns `409` with code `incident_protected`. The API never accepts the flag from clients.
 - **Fields.** `title` (3–200 characters), `description` (1–10,000), `severity` (`low`, `medium` or `high`) and `affected_service` (1–100). Leading and trailing whitespace is stripped before the length check. `PATCH` also accepts `status` (`open`, `investigating` or `resolved`).
 - **Read-only fields.** The server sets `id`, `created_at`, `updated_at`, `resolved_at` and `is_protected`. Unknown fields, including these, return `422`.
 - **`resolved_at`.** Set when the status changes to `resolved`, kept if it is already `resolved`, and cleared when the incident is reopened.

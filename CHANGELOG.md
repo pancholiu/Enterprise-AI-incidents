@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Removed
+
+- The sample incident seed script. Phase 2 replaces it with a new incident dataset.
+
 ## [0.1.0] - 2026-12-13
 
 Phase 1, Application Foundation. A working full-stack incident manager that later phases build their AI features on. No AI features are included yet.
